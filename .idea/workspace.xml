@@ -6,7 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="068481dd-6f44-412b-9aff-715f2bc5cbd3" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cleaning_data_riccardi.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/cleaning_data_riccardi.ipynb" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -84,8 +83,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-5c90d61e3bab-JavaScript-PY-242.23726.102" />
-        <option value="bundled-python-sdk-5e1850174b45-399fe30bd8c1-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-242.23726.102" />
+        <option value="bundled-js-predefined-d6986cc7102b-5c90d61e3bab-JavaScript-PY-242.24807.21" />
+        <option value="bundled-python-sdk-00717045f1d3-399fe30bd8c1-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-242.24807.21" />
       </set>
     </attachedChunks>
   </component>
@@ -99,6 +98,8 @@
       <updated>1740997560574</updated>
       <workItem from="1740997561707" duration="11000" />
       <workItem from="1741100991202" duration="1790000" />
+      <workItem from="1741448418723" duration="363000" />
+      <workItem from="1741448811040" duration="276000" />
     </task>
     <servers />
   </component>
