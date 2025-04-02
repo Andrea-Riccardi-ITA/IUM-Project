@@ -5,3 +5,4 @@ data/
 .idea/IUM-Project.iml
 /.idea
 .idea/workspace.xml
+.idea/*
