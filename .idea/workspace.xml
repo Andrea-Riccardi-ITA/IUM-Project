@@ -5,12 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="068481dd-6f44-412b-9aff-715f2bc5cbd3" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/IUM-Project.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/IUM-Project.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/general_analysis.ipynb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/analysis_riccardi.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/analysis_riccardi.ipynb" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cleaning_data_polizzi.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/cleaning_data_polizzi.ipynb" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -104,8 +100,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-PY-243.25659.43" />
-        <option value="bundled-python-sdk-181015f7ab06-4df51de95216-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-243.25659.43" />
+        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-PY-243.26574.90" />
+        <option value="bundled-python-sdk-c1fac28bca04-4df51de95216-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-243.26574.90" />
       </set>
     </attachedChunks>
   </component>
@@ -125,6 +121,8 @@
       <workItem from="1742225152144" duration="80000" />
       <workItem from="1742225244683" duration="535000" />
       <workItem from="1743436144152" duration="9354000" />
+      <workItem from="1750405226461" duration="129000" />
+      <workItem from="1750405392586" duration="5716000" />
     </task>
     <servers />
   </component>
