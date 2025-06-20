@@ -4,10 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="068481dd-6f44-412b-9aff-715f2bc5cbd3" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/general_analysis.ipynb" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="068481dd-6f44-412b-9aff-715f2bc5cbd3" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -122,7 +119,7 @@
       <workItem from="1742225244683" duration="535000" />
       <workItem from="1743436144152" duration="9354000" />
       <workItem from="1750405226461" duration="129000" />
-      <workItem from="1750405392586" duration="5716000" />
+      <workItem from="1750405392586" duration="6320000" />
     </task>
     <servers />
   </component>
