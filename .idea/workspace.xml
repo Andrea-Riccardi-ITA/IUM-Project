@@ -55,7 +55,7 @@
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;dataAnalisis&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/Users/emanu/Documents/GitHub/IUM-Project/new/IUM-Project&quot;,
@@ -149,7 +149,8 @@
       <workItem from="1750785853182" duration="10578000" />
       <workItem from="1750837775137" duration="2581000" />
       <workItem from="1750840865686" duration="150000" />
-      <workItem from="1750841029975" duration="1341000" />
+      <workItem from="1750841029975" duration="1987000" />
+      <workItem from="1750843072573" duration="518000" />
     </task>
     <servers />
   </component>
