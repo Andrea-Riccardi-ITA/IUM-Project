@@ -5,8 +5,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="068481dd-6f44-412b-9aff-715f2bc5cbd3" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/IUM-Project.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/IUM-Project.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/general_analysis2.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/general_analysis2.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/countries_map.cpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/countries_map.dbf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/countries_map.prj" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/countries_map.shp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/countries_map.shx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/cleaning_data_polizzi.ipynb" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/cleaning_data_riccardi.ipynb" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/cleaning_data_spinolo.ipynb" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/general_analysis2.ipynb" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
