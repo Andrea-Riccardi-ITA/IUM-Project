@@ -7,10 +7,6 @@ sns.set_palette('Set2')
 plt.rcParams['figure.figsize'] = (12, 8)
 plt.rcParams['font.size'] = 12
 
-movies = pd.read_csv('../data/clean_datasets/clean_movies_dataset.csv')
-movies_df = pd.read_csv('../data/clean_datasets/clean_movies_dataset.csv')
-countries_df = pd.read_csv('../data/clean_datasets/clean_countries_dataset.csv')
-
 
 eastern_countries = [
     'Afghanistan', 'Armenia', 'Azerbaijan', 'Bahrain', 'Bangladesh', 'Bhutan', 'Brunei Darussalam', 'Cambodia',
@@ -43,11 +39,11 @@ def classify_region(country):
         return 'Western'
     else:
         return 'Other'
+
 def total_global_productions_plot(yearly_productions):
     total_eastern = yearly_productions['Eastern'].sum()
     total_western = yearly_productions['Western'].sum()
     total_other=yearly_productions['Other'].sum()
-    #total_other=total_eastern+total_western+ yearly_productions['Other'].sum()
 
     # Create a bar chart visualization
     plt.figure(figsize=(10, 8))
@@ -68,26 +64,8 @@ def total_global_productions_plot(yearly_productions):
     plt.tight_layout()
     plt.show()
 
-
-
-#MAIN TO TEST THE FUNCTIONALITY
-countries_df['region'] = countries_df['country'].apply(classify_region)
-
-# Merging datasets to get production region of movies
-production_data = pd.merge(movies_df, countries_df, left_on='id', right_on='id')
-
-# Filter for Eastern and Western regions
-production_data = production_data[production_data['region'].isin(['Eastern', 'Western', 'Other'])]
-
-# Counting movies per region
-yearly_production = production_data.groupby(['year_release', 'region']).size().unstack(fill_value=0)
-
-# Creating time span for production country analysis
-yearly_production = yearly_production[(yearly_production.index >= 1930) & (yearly_production.index <= 2023)]
-yearly_production.tail()
-
-
-total_global_productions_plot(yearly_production)
+def global_cinematographic_production_plot(yearly_productions):
+    return null
 
 
 
