@@ -64,8 +64,53 @@ def total_global_productions_plot(yearly_productions):
     plt.tight_layout()
     plt.show()
 
-def global_cinematographic_production_plot(yearly_productions):
-    return null
+def global_cinematographic_production_plot(country_production):
+    #country_production = production_data.groupby('country').size().reset_index(name='count')
+
+    # Sort by movie count in descending order
+    country_production = country_production.sort_values('count', ascending=False)
+
+    # Get top countries for better visualization (top 10 countries + "Others")
+    top_countries = country_production.head(10).copy()
+    others_count = country_production.iloc[10:]['count'].sum()
+
+    # Add an "Others" category for all countries beyond top 10
+    others_row = pd.DataFrame({'country': ['Others'], 'count': [others_count]})
+    top_countries = pd.concat([top_countries, others_row], ignore_index=True)
+
+    # Calculate percentages
+    total_movies = top_countries['count'].sum()
+    top_countries['percentage'] = (top_countries['count'] / total_movies * 100).round(1)
+
+    # Create a pie chart
+    plt.figure(figsize=(14, 10))
+    wedges, texts, autotexts = plt.pie(
+        top_countries['count'],
+        labels=top_countries['country'],
+        autopct='%1.1f%%',
+        startangle=90,
+        explode=[0.1 if i == 0 else 0 for i in range(len(top_countries))],  # Explode the largest slice
+        shadow=True,
+        textprops={'fontsize': 12}
+    )
+
+    # Enhance the legend to include actual counts
+    legend_labels = [f"{country} ({count:,} movies, {pct}%)"
+                     for country, count, pct in zip(
+            top_countries['country'],
+            top_countries['count'],
+            top_countries['percentage']
+        )]
+
+    plt.legend(wedges, legend_labels, title="Countries",
+               loc="center left",
+               bbox_to_anchor=(1, 0, 0.5, 1))
+
+    plt.title('Global Cinematographic Production by Country', fontsize=18)
+    plt.axis('equal')
+    plt.tight_layout()
+    plt.show()
+
 
 
 

@@ -111,6 +111,9 @@
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
       <option name="SDK_HOME" value="" />
       <option name="SDK_NAME" value="Python 3.9" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/solution/support" />
@@ -187,7 +190,7 @@
       <workItem from="1754121643663" duration="2134000" />
       <workItem from="1754291795826" duration="1359000" />
       <workItem from="1754293194545" duration="15411000" />
-      <workItem from="1754316121708" duration="3212000" />
+      <workItem from="1754316121708" duration="8305000" />
     </task>
     <servers />
   </component>
