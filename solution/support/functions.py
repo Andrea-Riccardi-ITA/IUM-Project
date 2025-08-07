@@ -122,6 +122,10 @@ def american_film_production_plot(yearly):
     plt.tight_layout()
     plt.show()
 
+def most_imporntant_genres_over_the_time_america_plot(yearly_productions):
+
+
+    return 1
 
 
 
