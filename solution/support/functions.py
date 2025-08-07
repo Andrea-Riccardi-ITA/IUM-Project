@@ -1,6 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+from matplotlib.animation import FuncAnimation
 
 plt.style.use('seaborn-v0_8-whitegrid')
 sns.set_palette('Set2')
@@ -122,11 +123,20 @@ def american_film_production_plot(yearly):
     plt.tight_layout()
     plt.show()
 
-def most_imporntant_genres_over_the_time_america_plot(yearly_productions):
+def most_imporntant_genres_over_the_time_america_plot(us_films_genres):
+    # Group by genre and count
+    genre_counts = us_films_genres.groupby('genre').size().reset_index(name='count')
+    genre_counts = genre_counts.sort_values('count', ascending=False)
 
-
-    return 1
-
+    # Plot
+    plt.figure(figsize=(12, 8))
+    sns.barplot(x='count', y='genre', data=genre_counts, palette='Set2')
+    plt.title('Genres Sorted by Number of Productions')
+    plt.xlabel('Number of Productions')
+    plt.ylabel('Genre')
+    plt.grid(True, axis='x', alpha=0.3)
+    plt.tight_layout()
+    plt.show()
 
 
 
