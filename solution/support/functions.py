@@ -111,7 +111,16 @@ def global_cinematographic_production_plot(country_production):
     plt.tight_layout()
     plt.show()
 
-
+def american_film_production_plot(yearly):
+    # Plot
+    plt.figure(figsize=(12, 8))
+    plt.plot(yearly['year_release'], yearly['count'], marker='o')
+    plt.title('American Film Production Over Time')
+    plt.xlabel('Year')
+    plt.ylabel('Number of Films Produced')
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.show()
 
 
 

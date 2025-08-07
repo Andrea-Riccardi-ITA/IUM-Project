@@ -139,8 +139,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-09060db00ec0-JavaScript-PY-251.26927.90" />
-        <option value="bundled-python-sdk-41e8cd69c857-64d779b69b7a-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-251.26927.90" />
+        <option value="bundled-js-predefined-d6986cc7102b-e03c56caf84a-JavaScript-PY-252.23892.439" />
+        <option value="bundled-python-sdk-b3ae9b5d7125-f0eec537fc84-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-252.23892.439" />
       </set>
     </attachedChunks>
   </component>
@@ -191,6 +191,9 @@
       <workItem from="1754291795826" duration="1359000" />
       <workItem from="1754293194545" duration="15411000" />
       <workItem from="1754316121708" duration="8305000" />
+      <workItem from="1754387383240" duration="4773000" />
+      <workItem from="1754405910695" duration="1999000" />
+      <workItem from="1754471941233" duration="3083000" />
     </task>
     <servers />
   </component>
