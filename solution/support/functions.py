@@ -123,20 +123,56 @@ def american_film_production_plot(yearly):
     plt.tight_layout()
     plt.show()
 
-def most_imporntant_genres_over_the_time_america_plot(us_films_genres):
-    # Group by genre and count
-    genre_counts = us_films_genres.groupby('genre').size().reset_index(name='count')
-    genre_counts = genre_counts.sort_values('count', ascending=False)
+def most_important_genres_over_the_time_america_plot(us_films_genres):
+    # Pulizia dati
+    us_films_genres = us_films_genres.dropna(subset=['year_release', 'genre'])
+    us_films_genres = us_films_genres[us_films_genres['year_release'].astype(str).str.isnumeric()]
+    us_films_genres['year_release'] = us_films_genres['year_release'].astype(int)
+    us_films_genres = us_films_genres[
+        (us_films_genres['year_release'] >= 1930) &
+        (us_films_genres['year_release'] <= 2023)
+        ]
+    decades = sorted(set(us_films_genres['year_release'] // 10 * 10))
 
-    # Plot
-    plt.figure(figsize=(12, 8))
-    sns.barplot(x='count', y='genre', data=genre_counts, palette='Set2')
-    plt.title('Genres Sorted by Number of Productions')
-    plt.xlabel('Number of Productions')
-    plt.ylabel('Genre')
-    plt.grid(True, axis='x', alpha=0.3)
-    plt.tight_layout()
-    plt.show()
+    # Trova i top 10 generi complessivi
+    top_genres = us_films_genres['genre'].value_counts().head(10).index.tolist()
 
+    # Ordine fisso dei generi
+    genre_order = top_genres
+
+    # Palette fissa
+    palette = dict(zip(genre_order, sns.color_palette("Set2", len(genre_order))))
+
+    fig, ax = plt.subplots(figsize=(12, 8))
+
+    def update(decade):
+        ax.clear()
+
+        # Dati per la decade corrente
+        decade_data = us_films_genres[
+            (us_films_genres['year_release'] >= decade) &
+            (us_films_genres['year_release'] < decade + 10)
+            ]['genre'].value_counts()
+
+        # Assicurati che tutti i generi siano presenti (anche se con 0)
+        decade_data = decade_data.reindex(genre_order, fill_value=0)
+
+        # Plot con ordine e colori fissi
+        sns.barplot(
+            x=decade_data.values,
+            y=decade_data.index,
+            ax=ax,
+            order=genre_order,
+            palette=palette
+        )
+
+        ax.set_title(f'Generi più importanti ({int(decade)}-{int(decade+9)})')
+        ax.set_xlabel('Numero di produzioni')
+        ax.set_ylabel('Genere')
+        ax.grid(True, axis='x', alpha=0.3)
+        plt.tight_layout()
+
+    ani = FuncAnimation(fig, update, frames=decades, interval=2000, blit=False, repeat=True)
+    return ani
 
 
