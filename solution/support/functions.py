@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.animation import FuncAnimation
 import requests
+import plotly.express as px
 
 plt.style.use('seaborn-v0_8-whitegrid')
 sns.set_palette('Set2')
@@ -261,5 +262,73 @@ def plot_genre_trends_with_periods(us_films_genres, historical_periods_df, top_n
     plt.tight_layout()
     plt.show()
 
+def plot_us_films_world_distribution(movies_countries, releases_df):
+    """
+    Mostra una mappa interattiva dei paesi (esclusi gli USA) in cui sono stati distribuiti i film prodotti negli USA.
+    """
+    # Filtra i film prodotti negli USA
+    us_films = movies_countries[movies_countries['country'] == 'USA'][['id']]
 
+    # Unisci con releases_df per ottenere i paesi di distribuzione
+    us_releases = pd.merge(us_films, releases_df, on='id')
+
+    # Conta il numero di film americani rilasciati per paese
+    release_counts = us_releases['country'].value_counts().reset_index()
+    release_counts.columns = ['country', 'us_films_released']
+
+    # Escludi gli USA dalla mappa
+    release_counts = release_counts[release_counts['country'] != 'USA']
+
+    # Mappa coropletica con dimensioni maggiori e colori più evidenti
+    fig = px.choropleth(
+        release_counts,
+        locations='country',
+        locationmode='country names',
+        color='us_films_released',
+        color_continuous_scale='Viridis',
+        title='Distribuzione mondiale dei film prodotti in America (esclusi gli USA)',
+        labels={'us_films_released': 'Film USA distribuiti'},
+        width=1200,
+        height=700
+    )
+    fig.update_geos(showcoastlines=True, showland=True, fitbounds="locations")
+    fig.update_layout(coloraxis_colorbar=dict(title="Film USA distribuiti", len=0.75, thickness=25))
+    fig.show()
+
+
+def plot_top_languages_trend_for_us_films(movies_countries, languages_df, top_n=10):
+    """
+    Line chart statico: mostra l'andamento delle top lingue (escluso inglese) in cui i film americani sono tradotti per decade.
+    """
+    # Unisci film USA con lingue e anni
+    us_films = movies_countries[movies_countries['country'] == 'USA'][['id', 'year_release']]
+    us_languages = pd.merge(us_films, languages_df, on='id')
+    us_languages = us_languages[us_languages['language'].str.lower() != 'english']
+    us_languages = us_languages.dropna(subset=['year_release'])
+    us_languages['year_release'] = us_languages['year_release'].astype(int)
+    us_languages = us_languages[(us_languages['year_release'] >= 1930) & (us_languages['year_release'] <= 2023)]
+    us_languages['decade'] = (us_languages['year_release'] // 10) * 10
+
+    # Trova le top N lingue complessive
+    top_langs = us_languages['language'].value_counts().head(top_n).index.tolist()
+    df_top = us_languages[us_languages['language'].isin(top_langs)]
+
+    # Conta per decade e lingua
+    trend = df_top.groupby(['decade', 'language']).size().reset_index(name='count')
+    trend_pivot = trend.pivot(index='decade', columns='language', values='count').fillna(0)
+
+    # Palette colori ben distinguibile
+    colors = plt.get_cmap('tab10').colors
+    color_map = {lang: colors[i % len(colors)] for i, lang in enumerate(trend_pivot.columns)}
+
+    plt.figure(figsize=(12, 8))
+    for i, lang in enumerate(trend_pivot.columns):
+        plt.plot(trend_pivot.index, trend_pivot[lang], marker='o', label=lang, color=color_map[lang], linewidth=2)
+    plt.title(f"Andamento delle top {top_n} lingue (escluso inglese) in cui i film americani sono tradotti per decade")
+    plt.xlabel("Decade")
+    plt.ylabel("Numero di film")
+    plt.legend(title="Lingua")
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.show()
 
