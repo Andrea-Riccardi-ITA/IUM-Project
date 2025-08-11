@@ -131,7 +131,7 @@ def most_important_genres_over_the_time_america_plot(us_films_genres):
     us_films_genres = us_films_genres[us_films_genres['year_release'].astype(str).str.isnumeric()]
     us_films_genres['year_release'] = us_films_genres['year_release'].astype(int)
     us_films_genres = us_films_genres[
-        (us_films_genres['year_release'] >= 1930) &
+        (us_films_genres['year_release'] >= 1900) &
         (us_films_genres['year_release'] <= 2023)
         ]
     decades = sorted(set(us_films_genres['year_release'] // 10 * 10))
@@ -177,7 +177,7 @@ def most_important_genres_over_the_time_america_plot(us_films_genres):
     ani = FuncAnimation(fig, update, frames=decades, interval=2000, blit=False, repeat=True)
     return ani
 
-def fetch_historical_events(start_year=1930, end_year=2023, api_key=None, country_filter=None):
+def fetch_historical_events(start_year=1900, end_year=2023, api_key=None, country_filter=None):
     """
     Fetches historical events for the given year range using API Ninjas.
 
@@ -217,13 +217,17 @@ def fetch_historical_events(start_year=1930, end_year=2023, api_key=None, countr
 
 def plot_genre_trends_with_periods(us_films_genres, historical_periods_df, top_n_genres=5):
     """
-    Plots yearly genre trends and overlays shaded historical periods.
-
+    Plots yearly genre trends and overlays shaded historical periods.['Comedy', 'Adventure', 'Thriller', 'Drama', 'Science Fiction', 'Action', 'Music', 'Romance', 'History', 'Crime', 'Animation', 'Mystery', 'Horror', 'Family', 'Fantasy', 'War', 'Western', 'TV Movie', 'Documentary']
     Parameters:
         us_films_genres (pd.DataFrame): DataFrame with ['year_release', 'genre'].
         historical_periods_df (pd.DataFrame): DataFrame with ['start_year', 'end_year', 'event_name', 'category'].
         top_n_genres (int): Number of top genres to plot.
     """
+
+    us_films_genres = us_films_genres[
+        (us_films_genres['year_release'] >= 1900) &
+        (us_films_genres['year_release'] <= 2023)
+        ]
 
     # Clean & prepare data
     df = us_films_genres.dropna(subset=['year_release', 'genre']).copy()
@@ -237,6 +241,7 @@ def plot_genre_trends_with_periods(us_films_genres, historical_periods_df, top_n
     )
 
     top_genres = genre_counts_by_year.groupby('genre')['count'].sum().nlargest(top_n_genres).index
+    top_genres=["Western","War","Animation","Comedy", "Horror"]
 
     fig, ax = plt.subplots(figsize=(15, 8))
 
