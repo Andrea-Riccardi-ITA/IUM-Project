@@ -2,6 +2,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.animation import FuncAnimation
+import requests
 
 plt.style.use('seaborn-v0_8-whitegrid')
 sns.set_palette('Set2')
@@ -135,7 +136,7 @@ def most_important_genres_over_the_time_america_plot(us_films_genres):
     decades = sorted(set(us_films_genres['year_release'] // 10 * 10))
 
     # Trova i top 10 generi complessivi
-    top_genres = us_films_genres['genre'].value_counts().head(10).index.tolist()
+    top_genres = us_films_genres['genre'].value_counts().index.tolist()
 
     # Ordine fisso dei generi
     genre_order = top_genres
@@ -174,5 +175,91 @@ def most_important_genres_over_the_time_america_plot(us_films_genres):
 
     ani = FuncAnimation(fig, update, frames=decades, interval=2000, blit=False, repeat=True)
     return ani
+
+def fetch_historical_events(start_year=1930, end_year=2023, api_key=None, country_filter=None):
+    """
+    Fetches historical events for the given year range using API Ninjas.
+
+    Parameters:
+        start_year (int): First year to fetch.
+        end_year (int): Last year to fetch.
+        api_key (str): Your API Ninjas key.
+        country_filter (str): Optional country keyword filter for events.
+
+    Returns:
+        pd.DataFrame: DataFrame with year, event, description.
+    """
+    if api_key is None:
+        raise ValueError("Please provide your API Ninjas API key.")
+
+    url = "https://api.api-ninjas.com/v1/historicalevents"
+    headers = {'X-Api-Key': api_key}
+    events = []
+
+    for year in range(start_year, end_year + 1):
+        params = {'year': year}
+        resp = requests.get(url, headers=headers, params=params)
+        if resp.status_code == 200:
+            data = resp.json()
+            for ev in data:
+                if not country_filter or (country_filter.lower() in ev['event'].lower()):
+                    events.append({
+                        'year': year,
+                        'event': ev['event'],
+                        'description': ev.get('description', '')
+                    })
+        else:
+            print(f"Failed to fetch for {year}: {resp.status_code}")
+
+    return pd.DataFrame(events)
+
+
+def plot_genre_trends_with_periods(us_films_genres, historical_periods_df, top_n_genres=5):
+    """
+    Plots yearly genre trends and overlays shaded historical periods.
+
+    Parameters:
+        us_films_genres (pd.DataFrame): DataFrame with ['year_release', 'genre'].
+        historical_periods_df (pd.DataFrame): DataFrame with ['start_year', 'end_year', 'event_name', 'category'].
+        top_n_genres (int): Number of top genres to plot.
+    """
+
+    # Clean & prepare data
+    df = us_films_genres.dropna(subset=['year_release', 'genre']).copy()
+    df = df[df['year_release'].astype(str).str.isnumeric()]
+    df['year_release'] = df['year_release'].astype(int)
+
+    genre_counts_by_year = (
+        df.groupby(['year_release', 'genre'])
+        .size()
+        .reset_index(name='count')
+    )
+
+    top_genres = genre_counts_by_year.groupby('genre')['count'].sum().nlargest(top_n_genres).index
+
+    fig, ax = plt.subplots(figsize=(15, 8))
+
+    # Plot each top genre
+    for genre in top_genres:
+        subset = genre_counts_by_year[genre_counts_by_year['genre'] == genre]
+        ax.plot(subset['year_release'], subset['count'], label=genre)
+
+    # Shade historical periods
+    for _, row in historical_periods_df.iterrows():
+        ax.axvspan(row['start_year'], row['end_year'],
+                   color='gray', alpha=0.15)  # transparent shading
+        mid_point = (row['start_year'] + row['end_year']) / 2
+        ax.text(mid_point, ax.get_ylim()[1] * 0.9, row['event_name'],
+                ha='center', va='top', fontsize=8, rotation=90, alpha=0.7)
+
+    # Labels & style
+    ax.set_title("US Film Genre Trends with Historical Periods", fontsize=16)
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Number of Productions")
+    ax.legend(title="Genres")
+    ax.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.show()
+
 
 
