@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.animation import FuncAnimation
@@ -337,3 +338,56 @@ def plot_top_languages_trend_for_us_films(movies_countries, languages_df, top_n=
     plt.tight_layout()
     plt.show()
 
+# Esempio di utilizzo della funzione animated_country_production_race
+#
+# Country production is a very important factor in the cinematographic industry, as it can influence the themes, styles, and narratives of films. The United States has been a dominant force in global cinema for decades, producing a wide range of films that have had a significant impact on both domestic and international audiences.
+# ani1 = animated_country_production_race(movies_countries)
+# ani1.event_source.start()
+def animated_country_production_race(movies_countries, start_year=1920, end_year=2023, top_n=10):
+    """
+    Grafico a barre animato che mostra la "gara" tra i paesi produttori di film nel tempo.
+    """
+    # Preparazione dati
+    df = movies_countries[(movies_countries['year_release'] >= start_year) &
+                          (movies_countries['year_release'] <= end_year)].copy()
+
+    # Conta cumulative per paese per anno
+    yearly_totals = []
+    for year in range(start_year, end_year + 1):
+        year_data = df[df['year_release'] <= year]
+        country_counts = year_data.groupby('country').size().reset_index(name='count')
+        country_counts['year'] = year
+        yearly_totals.append(country_counts)
+
+    all_data = pd.concat(yearly_totals, ignore_index=True)
+
+    # Trova i top paesi
+    top_countries = df.groupby('country').size().nlargest(top_n).index.tolist()
+
+    fig, ax = plt.subplots(figsize=(14, 8))
+    colors = [plt.cm.Set3(i / len(top_countries)) for i in range(len(top_countries))]
+
+    def update(year):
+        ax.clear()
+
+        year_data = all_data[all_data['year'] == year]
+        year_data = year_data[year_data['country'].isin(top_countries)]
+        year_data = year_data.sort_values('count', ascending=True)
+
+        bars = ax.barh(year_data['country'], year_data['count'],
+                       color=[colors[top_countries.index(c)] for c in year_data['country']])
+
+        # Aggiungi valori alle barre
+        for i, (country, count) in enumerate(zip(year_data['country'], year_data['count'])):
+            ax.text(count + max(year_data['count']) * 0.01, i, f'{count:,}',
+                    va='center', fontsize=10)
+
+        ax.set_title(f'Produzione Cinematografica Cumulativa per Paese - {year}', fontsize=16)
+        ax.set_xlabel('Numero Totale di Film Prodotti')
+        ax.grid(True, axis='x', alpha=0.3)
+        ax.set_xlim(0, max(year_data['count']) * 1.15)
+
+    years = list(range(start_year, end_year + 1, 2))  # ogni 2 anni per velocità
+    ani = FuncAnimation(fig, update, frames=years, interval=200, repeat=True)
+
+    return ani
