@@ -467,8 +467,94 @@ def rotten_tomatoes_american_films(rotten_tomatoes_df, us_films):
     plt.tight_layout()
     plt.show()
 
+#plot that displays the top 10 studios by number of films produced in the US, with a bar chart showing the number of films produced by each studio.
+
+def top_studios_by_films(us_films, studios_df, top_n=10):
+    # Merge US films with studios
+    merged_df = pd.merge(us_films, studios_df, on='id', how='left')
+
+    # Count number of films produced by each studio
+    studio_counts = merged_df['studio'].value_counts().reset_index()
+    studio_counts.columns = ['studio', 'film_count']
+
+    # Get top N studios
+    top_studios = studio_counts.head(top_n)
+
+    # Create bar chart
+    plt.figure(figsize=(12, 8))
+    sns.barplot(
+        x='film_count',
+        y='studio',
+        data=top_studios,
+        palette='viridis'
+    )
+    plt.title(f'Top {top_n} Studios by Number of Films Produced in the US')
+    plt.xlabel('Number of Films Produced')
+    plt.ylabel('Studio')
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.show()
+
+# heatmap that relates the studios with the genres they produce, showing the number of films produced by each studio in each genre.
+def studios_genres_heatmap(us_films,genres_df, studios_df):
+
+    #get top ten studios by number of films produced in usa
+    # Merge US films with studios
+    us_films_studios = pd.merge(us_films, studios_df, on='id', how='left')
+
+    # Count number of films produced by each studio
+    studio_counts = us_films_studios['studio'].value_counts().reset_index()
+    studio_counts.columns = ['studio', 'film_count']
+
+    # Get top N studios
+    top_studios = studio_counts.head(10)
+
+    us_films_top_studios = us_films_studios[us_films_studios['studio'].isin(top_studios['studio'])]
+
+
+    us_films_top_studios_genres = pd.merge(us_films_top_studios, genres_df, on='id', how='inner')
+    us_films_top_studios_genres.info()
+    # Create a pivot table counting films by studio and genre
+    pivot_data = pd.pivot_table(
+        us_films_top_studios_genres,
+        values='id',
+        index='studio',
+        columns='genre',
+        aggfunc='count',
+        fill_value=0
+    )
+    # Select top 15 genres for better visualization
+    top_genres = us_films_top_studios_genres['genre'].value_counts().nlargest(15).index
+    pivot_data = pivot_data[top_genres]
+    pivot_data = pivot_data.loc[top_studios['studio']]
+    # Create heatmap
+    plt.figure(figsize=(15, 10))
+    sns.heatmap(
+        pivot_data,
+        cmap='YlOrRd',
+        annot=True,
+        fmt='g',
+        cbar_kws={'label': 'Number of Films Produced'}
+    )
+    plt.title('Number of Films Produced by Top Studios in Each Genre')
+    plt.xlabel('Genre')
+    plt.ylabel('Studio')
+    plt.xticks(rotation=45, ha='right')
+    plt.tight_layout()
+    plt.show()
+
+
+
+
+
+
+    plt.show(block=False)  # Non-blocking so prints appear immediately
+
+
+
 # OSCAR_DF: year_film,year_ceremony,ceremony,category,name,movie_title,winner
 #us_films_genres: id,movie_title,year_release,tagline,description,minute,rating,country,genre
+#studios_df: id(foreign key), studio
 #HEATMAP OF OSCAR WINS BY GENRE AND CATEGORY
 def oscar_wins_category_genre(oscars_df, us_films_genres):
     # Merge Oscar data with US films and genres
@@ -514,15 +600,19 @@ def try_rotten_plot():
     countries_df = pd.read_csv('../data/clean_datasets/clean_countries_dataset.csv')
     genres_df = pd.read_csv('../data/clean_datasets/clean_genres_dataset.csv')
     oscars_df = pd.read_csv('../data/clean_datasets/clean_the_oscar_awards_dataset.csv')
+    studios_df = pd.read_csv('../data/clean_datasets/clean_studios_dataset.csv')
+
 
     movies_df["movie_title"]=movies_df["movie_title"].astype("str")
     films_countries=pd.merge(movies_df, countries_df, on='id')
     us_films = films_countries[films_countries['country'] == 'USA']
     us_films_genres= pd.merge(us_films, genres_df, on='id')
-    us_films_genres.info()
-    #rotten_tomatoes_american_films(rotten_df, us_films_genres)
-    #average_score_by_genre(rotten_df, us_films_genres)
-    #lineplot_score_by_year(rotten_df, us_films)
+    rotten_tomatoes_american_films(rotten_df, us_films_genres)
+    average_score_by_genre(rotten_df, us_films_genres)
+    lineplot_score_by_year(rotten_df, us_films)
     oscar_wins_category_genre(oscars_df, us_films_genres)
+    top_studios_by_films(us_films, studios_df)
+    studios_genres_heatmap(us_films,genres_df, studios_df)
+
 try_rotten_plot()
 
