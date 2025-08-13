@@ -12,38 +12,6 @@ plt.rcParams['figure.figsize'] = (12, 8)
 plt.rcParams['font.size'] = 12
 
 
-eastern_countries = [
-    'Afghanistan', 'Armenia', 'Azerbaijan', 'Bahrain', 'Bangladesh', 'Bhutan', 'Brunei Darussalam', 'Cambodia',
-    'China', 'Cyprus', 'Georgia', 'India', 'Indonesia', 'Iran', 'Iraq', 'Israel', 'Japan', 'Jordan',
-    'Kazakhstan', 'Kuwait', 'Kyrgyzstan', "Lao People's Democratic Republic", 'Lebanon', 'Malaysia', 'Maldives', 'Mongolia',
-    'Myanmar', 'Nepal', 'North Korea', 'Oman', 'Pakistan', 'State of Palestine', 'Philippines', 'Qatar',
-    'Russian Federation', 'Saudi Arabia', 'Singapore', 'South Korea', 'Sri Lanka', 'Syrian Arab Republic', 'Taiwan', 'Tajikistan',
-    'Thailand', 'Timor-Leste', 'Turkey', 'Turkmenistan', 'United Arab Emirates', 'Uzbekistan',
-    'Vietnam', 'Yemen'
-]
-
-western_countries = [
-    'Andorra', 'Antigua and Barbuda', 'Argentina', 'Australia', 'Austria', 'Bahamas', 'Barbados',
-    'Belgium', 'Belize', 'Bolivia', 'Brazil', 'Canada', 'Chile', 'Colombia', 'Costa Rica', 'Croatia',
-    'Cuba', 'Cyprus', 'Czechia', 'Denmark', 'Dominica', 'Dominican Republic', 'Ecuador',
-    'El Salvador', 'Estonia', 'Finland', 'France', 'Germany', 'Greece', 'Grenada', 'Guatemala',
-    'Haiti', 'Honduras', 'Hungary', 'Iceland', 'Ireland', 'Italy', 'Jamaica', 'Latvia',
-    'Liechtenstein', 'Lithuania', 'Luxembourg', 'Malta', 'Mexico', 'Monaco', 'Netherlands',
-    'New Zealand', 'Nicaragua', 'Norway', 'Panama', 'Paraguay', 'Peru', 'Poland', 'Portugal',
-    'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines', 'San Marino', 'Slovakia', 'Slovenia', 'Spain',
-    'Suriname', 'Sweden', 'Switzerland', 'Trinidad and Tobago', 'UK', 'USA',
-    'Uruguay', 'Vatican City', 'Bolivarian Republic of Venezuela'
-]
-
-
-def classify_region(country):
-    if country in eastern_countries:
-        return 'Eastern'
-    elif country in western_countries:
-        return 'Western'
-    else:
-        return 'Other'
-
 def total_global_productions_plot(yearly_productions):
     total_eastern = yearly_productions['Eastern'].sum()
     total_western = yearly_productions['Western'].sum()
@@ -391,3 +359,170 @@ def animated_country_production_race(movies_countries, start_year=1920, end_year
     ani = FuncAnimation(fig, update, frames=years, interval=200, repeat=True)
 
     return ani
+
+#merge rotten tomatoes reviews with us films adding average review score
+
+def average_score_by_genre(rotten_tomatoes_df, us_films):
+    # Merge the dataframes on movie title
+    merged_df = pd.merge(us_films, rotten_tomatoes_df, on='movie_title', how='left')
+
+    # Calculate average review score for each movie
+    avg_scores = merged_df.groupby(['id', 'movie_title'])['review_score'].agg(['mean', 'count']).reset_index()
+    avg_scores.columns = ['id', 'movie_title', 'avg_review_score', 'review_count']
+
+    # Merge back with original US films data
+    final_df = pd.merge(us_films, avg_scores[['id', 'avg_review_score', 'review_count']], on='id', how='left')
+
+    #Do a bar chart of final_df looking at the average review score by genre
+    plt.figure(figsize=(12, 8))
+    sns.barplot(
+        x='avg_review_score',
+        y='genre',
+        data=final_df,
+        estimator=np.mean,
+        ci=None,
+        palette='viridis'
+    )
+    plt.title('Average Review Score by Genre for US Films')
+    plt.xlabel('Average Review Score')
+    plt.ylabel('Genre')
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.show()
+
+#scatter plot of average review scores vs film production along the years
+def lineplot_score_by_year(rotten_tomatoes_df, us_films):
+    # Merge the dataframes
+    merged_df = pd.merge(rotten_tomatoes_df, us_films, on='movie_title')
+
+    # Create year groups (5-year intervals)
+    merged_df['year_group'] = (merged_df['year_release'] // 5) * 5
+
+    # Calculate metrics by year group
+    metrics_by_year = merged_df.groupby('year_group').agg({
+        'review_score': 'mean',
+        'id': 'count'
+    }).reset_index()
+
+    metrics_by_year.columns = ['year_group', 'avg_score', 'film_count']
+
+    # Create figure with two y-axes
+    fig, ax1 = plt.subplots(figsize=(12, 8))
+    ax2 = ax1.twinx()
+
+    # Plot average scores (left y-axis)
+    line1 = ax1.plot(metrics_by_year['year_group'], metrics_by_year['avg_score'],
+                     color='blue', marker='o', label='Average Score')
+    ax1.set_xlabel('Year Group')
+    ax1.set_ylabel('Average Review Score', color='blue')
+    ax1.tick_params(axis='y', labelcolor='blue')
+
+    # Plot film counts (right y-axis)
+    line2 = ax2.plot(metrics_by_year['year_group'], metrics_by_year['film_count'],
+                     color='red', marker='s', label='Number of Films', linestyle='--')
+    ax2.set_ylabel('Number of Films', color='red')
+    ax2.tick_params(axis='y', labelcolor='red')
+
+    # Combine legends
+    lines = line1 + line2
+    labels = [l.get_label() for l in lines]
+    plt.legend(lines, labels, loc='upper left')
+
+    plt.title('Average Review Scores vs. Film Production by 5-Year Periods')
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.show()
+
+#HEATMAP OF AVERAGE REVIEW SCORES BY GENRE AND YEAR GROUP
+def rotten_tomatoes_american_films(rotten_tomatoes_df, us_films):
+
+
+    # Merge the dataframes
+    us_rotten_reviews = pd.merge(rotten_tomatoes_df, us_films, on='movie_title')
+    # repleace year_release value in intervalling it every 3 years
+    us_rotten_reviews['year_group'] = (us_rotten_reviews['year_release'] // 7) * 7
+    us_rotten_reviews.info()
+
+    # Group data by year_group and genre, calculating mean review score
+    pivot_data = us_rotten_reviews.pivot_table(
+        values='review_score',
+        index='genre',
+        columns='year_group',
+        aggfunc='mean'
+    )
+
+    # Create the heatmap
+    plt.figure(figsize=(12, 8))
+    sns.heatmap(
+        pivot_data,
+        cmap="YlGnBu",
+        fmt=".1f",
+        annot=True,  # Show values in cells
+        cbar_kws={'label': 'Average Review Score'},
+    )
+
+    plt.title('Average Review Scores by Genre and Year Group')
+    plt.xlabel('Year Group')
+    plt.ylabel('Genre')
+    plt.tight_layout()
+    plt.show()
+
+# OSCAR_DF: year_film,year_ceremony,ceremony,category,name,movie_title,winner
+#us_films_genres: id,movie_title,year_release,tagline,description,minute,rating,country,genre
+#HEATMAP OF OSCAR WINS BY GENRE AND CATEGORY
+def oscar_wins_category_genre(oscars_df, us_films_genres):
+    # Merge Oscar data with US films and genres
+    merged_df = pd.merge(oscars_df[oscars_df['winner'] == True],
+                         us_films_genres[['movie_title', 'genre']],
+                         on='movie_title',
+                         how='inner')
+
+    # Create a pivot table counting wins by genre and category
+    pivot_data = pd.pivot_table(
+        merged_df,
+        values='winner',
+        index='genre',
+        columns='category',
+        aggfunc='count',
+        fill_value=0
+    )
+
+    # Select top 15 genres and categories for better visualization
+    top_genres = merged_df['genre'].value_counts().nlargest(15).index
+    top_categories = merged_df['category'].value_counts().nlargest(10).index
+    pivot_data = pivot_data.loc[top_genres, top_categories]
+
+    # Create heatmap
+    plt.figure(figsize=(15, 10))
+    sns.heatmap(
+        pivot_data,
+        cmap='YlOrRd',
+        annot=True,
+        fmt='g',
+        cbar_kws={'label': 'Number of Oscar Wins'}
+    )
+
+    plt.title('Oscar Wins by Genre and Category')
+    plt.xlabel('Oscar Category')
+    plt.ylabel('Genre')
+    plt.xticks(rotation=45, ha='right')
+    plt.tight_layout()
+    plt.show()
+def try_rotten_plot():
+    movies_df = pd.read_csv('../data/clean_datasets/clean_movies_dataset.csv')
+    rotten_df = pd.read_csv('../data/clean_datasets/clean_rotten_tomatoes_dataset.csv')
+    countries_df = pd.read_csv('../data/clean_datasets/clean_countries_dataset.csv')
+    genres_df = pd.read_csv('../data/clean_datasets/clean_genres_dataset.csv')
+    oscars_df = pd.read_csv('../data/clean_datasets/clean_the_oscar_awards_dataset.csv')
+
+    movies_df["movie_title"]=movies_df["movie_title"].astype("str")
+    films_countries=pd.merge(movies_df, countries_df, on='id')
+    us_films = films_countries[films_countries['country'] == 'USA']
+    us_films_genres= pd.merge(us_films, genres_df, on='id')
+    us_films_genres.info()
+    #rotten_tomatoes_american_films(rotten_df, us_films_genres)
+    #average_score_by_genre(rotten_df, us_films_genres)
+    #lineplot_score_by_year(rotten_df, us_films)
+    oscar_wins_category_genre(oscars_df, us_films_genres)
+try_rotten_plot()
+
