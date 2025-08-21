@@ -210,7 +210,7 @@ def plot_genre_trends_with_periods(us_films_genres, historical_periods_df, top_n
     )
 
     top_genres = genre_counts_by_year.groupby('genre')['count'].sum().nlargest(top_n_genres).index
-    top_genres=["Western","War","Animation","Comedy", "Horror"]
+    top_genres=["Western","War","Animation","Comedy", "Horror", "Drama"]
 
     fig, ax = plt.subplots(figsize=(15, 8))
 
@@ -697,5 +697,5 @@ def try_rotten_plot():
     # a mantenere la loro posizione nel mercato cinematografico, mentre Warner Bros e Columbia
     # hanno continuato a prosperare e a produrre film di successo.
 
-try_rotten_plot()
+#try_rotten_plot()
 
