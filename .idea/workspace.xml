@@ -5,6 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="068481dd-6f44-412b-9aff-715f2bc5cbd3" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/IUM-Project.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/IUM-Project.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/solution/general_analysis.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/solution/general_analysis.ipynb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/solution/support/functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/solution/support/functions.py" afterDir="false" />
@@ -196,6 +198,9 @@
       <workItem from="1755081259775" duration="5065000" />
       <workItem from="1755090934330" duration="87000" />
       <workItem from="1755091924438" duration="5968000" />
+      <workItem from="1755609498362" duration="1371000" />
+      <workItem from="1755764080819" duration="520000" />
+      <workItem from="1755764636344" duration="4874000" />
     </task>
     <servers />
   </component>

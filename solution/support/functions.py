@@ -362,34 +362,6 @@ def animated_country_production_race(movies_countries, start_year=1920, end_year
 
 #merge rotten tomatoes reviews with us films adding average review score
 
-def average_score_by_genre(rotten_tomatoes_df, us_films):
-    # Merge the dataframes on movie title
-    merged_df = pd.merge(us_films, rotten_tomatoes_df, on='movie_title', how='left')
-
-    # Calculate average review score for each movie
-    avg_scores = merged_df.groupby(['id', 'movie_title'])['review_score'].agg(['mean', 'count']).reset_index()
-    avg_scores.columns = ['id', 'movie_title', 'avg_review_score', 'review_count']
-
-    # Merge back with original US films data
-    final_df = pd.merge(us_films, avg_scores[['id', 'avg_review_score', 'review_count']], on='id', how='left')
-
-    #Do a bar chart of final_df looking at the average review score by genre
-    plt.figure(figsize=(12, 8))
-    sns.barplot(
-        x='avg_review_score',
-        y='genre',
-        data=final_df,
-        estimator=np.mean,
-        ci=None,
-        palette='viridis'
-    )
-    plt.title('Average Review Score by Genre for US Films')
-    plt.xlabel('Average Review Score')
-    plt.ylabel('Genre')
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.show()
-
 #scatter plot of average review scores vs film production along the years
 def lineplot_score_by_year(rotten_tomatoes_df, us_films):
     # Merge the dataframes
@@ -624,7 +596,68 @@ def oscar_wins_category_genre(oscars_df, us_films_genres):
     plt.show()
 
 
-#scatterplot that shows the number of productions
+def plot_top_studios_avg_scores(us_films, studios_df, rotten_tomatoes_df, top_n=10):
+    """
+    Crea un grafico a barre che mostra la media dei voti dei top 10 studios americani
+    basato sui dati di Rotten Tomatoes.
+    """
+    # Merge US films con studios
+    us_films_studios = pd.merge(us_films, studios_df, on='id', how='inner')
+
+    # Trova i top N studios per numero di film prodotti
+    studio_counts = us_films_studios['studio'].value_counts().reset_index()
+    studio_counts.columns = ['studio', 'film_count']
+    top_studios_list = studio_counts.head(top_n)['studio'].tolist()
+
+    # Filtra solo i top studios
+    us_films_top_studios = us_films_studios[us_films_studios['studio'].isin(top_studios_list)]
+
+    # Merge con Rotten Tomatoes per ottenere i voti
+    us_films_studios_scores = pd.merge(
+        us_films_top_studios,
+        rotten_tomatoes_df[['movie_title', 'review_score']],
+        on='movie_title',
+        how='inner'
+    )
+
+    # Calcola la media dei voti per studio
+    studio_avg_scores = us_films_studios_scores.groupby('studio').agg({
+        'review_score': ['mean', 'count']
+    }).reset_index()
+
+    studio_avg_scores.columns = ['studio', 'avg_score', 'film_count']
+
+    # Ordina per media voti (decrescente) mantenendo solo i top studios
+    studio_avg_scores = studio_avg_scores.sort_values('avg_score', ascending=False)
+
+    # Crea il grafico a barre
+    plt.figure(figsize=(14, 8))
+    bars = plt.bar(range(len(studio_avg_scores)),
+                   studio_avg_scores['avg_score'],
+                   color='steelblue',
+                   alpha=0.8)
+
+    # Personalizza il grafico
+    plt.title(f'Media dei Voti Rotten Tomatoes - Top {top_n} Studios per Produzione', fontsize=16)
+    plt.xlabel('Studio', fontsize=12)
+    plt.ylabel('Media Voti Rotten Tomatoes', fontsize=12)
+    plt.xticks(range(len(studio_avg_scores)),
+               studio_avg_scores['studio'],
+               rotation=45,
+               ha='right')
+
+    # Aggiungi i valori sopra le barre
+    for i, (bar, score, count) in enumerate(zip(bars,
+                                                studio_avg_scores['avg_score'],
+                                                studio_avg_scores['film_count'])):
+        plt.text(bar.get_x() + bar.get_width() / 2,
+                 bar.get_height() + 1,
+                 f'{score:.1f}\n({count} film)',
+                 ha='center', va='bottom', fontsize=10)
+
+    plt.grid(True, axis='y', alpha=0.3)
+    plt.tight_layout()
+    plt.show()
 
 def try_rotten_plot():
     movies_df = pd.read_csv('../data/clean_datasets/clean_movies_dataset.csv')
@@ -639,13 +672,30 @@ def try_rotten_plot():
     films_countries=pd.merge(movies_df, countries_df, on='id')
     us_films = films_countries[films_countries['country'] == 'USA']
     us_films_genres= pd.merge(us_films, genres_df, on='id')
-    #rotten_tomatoes_american_films(rotten_df, us_films_genres)
+
+    #grafici ordinati
+
+    # da mettere insieme al grafico animato "most_important_genres_over_the_time_america_plot"
     productions_by_genre_and_year(us_films_genres)
-    #average_score_by_genre(rotten_df, us_films_genres)
-    #lineplot_score_by_year(rotten_df, us_films)
-    #oscar_wins_category_genre(oscars_df, us_films_genres)
-    #top_studios_by_films(us_films, studios_df)
-    #studios_genres_heatmap(us_films,genres_df, studios_df)
+    oscar_wins_category_genre(oscars_df, us_films_genres)
+
+    # cercare un grafico intermedio tra oscar e a verage review score
+    rotten_tomatoes_american_films(rotten_df, us_films_genres)
+    lineplot_score_by_year(rotten_df, us_films)
+
+    #creare un collegamento tra i film americani e le lingue in cui sono stati tradotti
+    top_studios_by_films(us_films, studios_df)
+    studios_genres_heatmap(us_films,genres_df, studios_df)
+    plot_top_studios_avg_scores(us_films, studios_df, rotten_df)
+    # RKO e Republic sono fallite, ma RKO ha prodotto film iconici come "King Kong" e "Citizen Kane"
+    # mentre Republic ha prodotto molti film di serie B e western
+    # RKO  pur essendo fallita nel 1959, ha riportato la valutazione media più alta
+
+    # ci aspettavamo infatti valutazioni medie moderate,
+    # ma questo grafico mostra che studios come Warner Bros e Columbia (top produttori) hanno una media più bassa di uno studios fallito negli anni 50-60
+    # quindi RKO e Republic hanno prodotto film di alta qualità, ma non sono riusciti
+    # a mantenere la loro posizione nel mercato cinematografico, mentre Warner Bros e Columbia
+    # hanno continuato a prosperare e a produrre film di successo.
 
 try_rotten_plot()
 
