@@ -5,6 +5,8 @@ import seaborn as sns
 from matplotlib.animation import FuncAnimation
 import requests
 import plotly.express as px
+from collections import Counter
+import networkx as nx
 
 plt.style.use('seaborn-v0_8-whitegrid')
 sns.set_palette('Set2')
@@ -413,7 +415,6 @@ def rotten_tomatoes_american_films(rotten_tomatoes_df, us_films):
     us_rotten_reviews = pd.merge(rotten_tomatoes_df, us_films, on='movie_title')
     # repleace year_release value in intervalling it every 3 years
     us_rotten_reviews['year_group'] = (us_rotten_reviews['year_release'] // 7) * 7
-    us_rotten_reviews.info()
 
     # Group data by year_group and genre, calculating mean review score
     pivot_data = us_rotten_reviews.pivot_table(
@@ -513,7 +514,6 @@ def studios_genres_heatmap(us_films,genres_df, studios_df):
 
 
     us_films_top_studios_genres = pd.merge(us_films_top_studios, genres_df, on='id', how='inner')
-    us_films_top_studios_genres.info()
     # Create a pivot table counting films by studio and genre
     pivot_data = pd.pivot_table(
         us_films_top_studios_genres,
@@ -698,3 +698,62 @@ def try_rotten_plot():
 
 #try_rotten_plot()
 
+def plot_us_coproduction_corridors(movies_df, countries_df):
+    # Merge per associare ogni film ai suoi paesi di produzione
+    movies_countries = pd.merge(movies_df, countries_df, on='id')
+    # Raggruppa i paesi per film
+    film_countries = movies_countries.groupby('id')['country'].apply(list).reset_index()
+    # Filtra le co-produzioni con USA
+    co_productions = film_countries[film_countries['country'].apply(lambda x: 'USA' in x and len(x) > 1)]
+    # Estrai le coppie (USA, altro paese)
+    edges = []
+    for countries in co_productions['country']:
+        for c in countries:
+            if c != 'USA':
+                edges.append(('USA', c))
+    # Conta le co-produzioni
+    edge_counts = Counter(edges)
+    # Crea il grafo
+    G = nx.Graph()
+    for (a, b), w in edge_counts.items():
+        G.add_edge(a, b, weight=w)
+    # Disegna il grafo
+    plt.figure(figsize=(12, 8))
+    pos = nx.spring_layout(G, k=0.7, seed=42)
+    edges_list, weights = zip(*nx.get_edge_attributes(G, 'weight').items())
+    nx.draw_networkx_nodes(G, pos, node_size=1200, node_color='lightblue')
+    nx.draw_networkx_labels(G, pos, font_size=12)
+    nx.draw_networkx_edges(G, pos, edgelist=edges_list, width=[w/10 for w in weights], alpha=0.7)
+    plt.title('Corridoi cinematografici: Co-produzioni tra USA e altri paesi')
+    plt.axis('off')
+    plt.tight_layout()
+    plt.show()
+
+def scatter_us_coproduction_corridors(movies_df, countries_df, top_n=15):
+    # Merge per associare ogni film ai suoi paesi di produzione
+    movies_countries = pd.merge(movies_df, countries_df, on='id')
+    # Raggruppa i paesi per film
+    film_countries = movies_countries.groupby('id')['country'].apply(list).reset_index()
+    # Filtra le co-produzioni con USA
+    co_productions = film_countries[film_countries['country'].apply(lambda x: 'USA' in x and len(x) > 1)]
+    # Estrai le coppie (USA, altro paese)
+    pairs = []
+    for countries in co_productions['country']:
+        for c in countries:
+            if c != 'USA':
+                pairs.append(c)
+    # Conta le co-produzioni per paese
+    from collections import Counter
+    pair_counts = Counter(pairs)
+    top_pairs = pair_counts.most_common(top_n)
+    countries, counts = zip(*top_pairs)
+    # Scatterplot
+    plt.figure(figsize=(12, 7))
+    plt.scatter(countries, counts, s=[c*10 for c in counts], c=counts, cmap='viridis', alpha=0.8)
+    plt.title('Co-produzioni tra USA e altri paesi (scatterplot)')
+    plt.xlabel('Paese')
+    plt.ylabel('Numero di co-produzioni con USA')
+    plt.xticks(rotation=45, ha='right')
+    plt.colorbar(label='Numero di co-produzioni')
+    plt.tight_layout()
+    plt.show()
