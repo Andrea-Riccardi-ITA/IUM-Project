@@ -5,7 +5,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="068481dd-6f44-412b-9aff-715f2bc5cbd3" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/solution/general_analysis.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/solution/general_analysis.ipynb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/solution/support/functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/solution/support/functions.py" afterDir="false" />

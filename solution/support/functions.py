@@ -696,5 +696,5 @@ def try_rotten_plot():
     # a mantenere la loro posizione nel mercato cinematografico, mentre Warner Bros e Columbia
     # hanno continuato a prosperare e a produrre film di successo.
 
-try_rotten_plot()
+#try_rotten_plot()
 
