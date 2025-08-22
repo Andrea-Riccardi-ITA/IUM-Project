@@ -661,14 +661,13 @@ def plot_top_studios_avg_scores(us_films, studios_df, rotten_tomatoes_df, top_n=
 
 def try_rotten_plot():
     movies_df = pd.read_csv('../data/clean_datasets/clean_movies_dataset.csv')
-    rotten_df = pd.read_csv('../data/clean_datasets/clean_rotten_tomatoes_dataset.csv')
     countries_df = pd.read_csv('../data/clean_datasets/clean_countries_dataset.csv')
     genres_df = pd.read_csv('../data/clean_datasets/clean_genres_dataset.csv')
     oscars_df = pd.read_csv('../data/clean_datasets/clean_the_oscar_awards_dataset.csv')
     studios_df = pd.read_csv('../data/clean_datasets/clean_studios_dataset.csv')
+    rotten_df = pd.read_csv('../data/clean_datasets/clean_rotten_tomatoes_dataset.csv')
 
-
-    movies_df["movie_title"]=movies_df["movie_title"].astype("str")
+    movies_df["movie_title"] = movies_df["movie_title"].astype("str")
     films_countries=pd.merge(movies_df, countries_df, on='id')
     us_films = films_countries[films_countries['country'] == 'USA']
     us_films_genres= pd.merge(us_films, genres_df, on='id')
@@ -697,5 +696,5 @@ def try_rotten_plot():
     # a mantenere la loro posizione nel mercato cinematografico, mentre Warner Bros e Columbia
     # hanno continuato a prosperare e a produrre film di successo.
 
-#try_rotten_plot()
+try_rotten_plot()
 
