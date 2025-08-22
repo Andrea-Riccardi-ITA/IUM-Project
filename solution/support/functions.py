@@ -414,7 +414,7 @@ def rotten_tomatoes_american_films(rotten_tomatoes_df, us_films):
     # Merge the dataframes
     us_rotten_reviews = pd.merge(rotten_tomatoes_df, us_films, on='movie_title')
     # repleace year_release value in intervalling it every 3 years
-    us_rotten_reviews['year_group'] = (us_rotten_reviews['year_release'] // 7) * 7
+    us_rotten_reviews['year_group'] = (us_rotten_reviews['year_release'] // 10) * 10
 
     # Group data by year_group and genre, calculating mean review score
     pivot_data = us_rotten_reviews.pivot_table(
@@ -466,9 +466,7 @@ def productions_by_genre_and_year(us_films_genres):
     plt.tight_layout()
     plt.show()
 
-
 #plot that displays the top 10 studios by number of films produced in the US, with a bar chart showing the number of films produced by each studio.
-
 def top_studios_by_films(us_films, studios_df, top_n=10):
     # Merge US films with studios
     merged_df = pd.merge(us_films, studios_df, on='id', how='left')
@@ -494,6 +492,7 @@ def top_studios_by_films(us_films, studios_df, top_n=10):
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
     plt.show()
+    return top_studios
 
 # heatmap that relates the studios with the genres they produce, showing the number of films produced by each studio in each genre.
 def studios_genres_heatmap(us_films,genres_df, studios_df):
@@ -575,7 +574,7 @@ def oscar_wins_category_genre(oscars_df, us_films_genres):
 
     # Select top 15 genres and categories for better visualization
     top_genres = merged_df['genre'].value_counts().nlargest(15).index
-    top_categories = merged_df['category'].value_counts().nlargest(10).index
+    top_categories = merged_df['category'].value_counts().nlargest(15).index
     pivot_data = pivot_data.loc[top_genres, top_categories]
 
     # Create heatmap
@@ -659,44 +658,8 @@ def plot_top_studios_avg_scores(us_films, studios_df, rotten_tomatoes_df, top_n=
     plt.tight_layout()
     plt.show()
 
-def try_rotten_plot():
-    movies_df = pd.read_csv('../data/clean_datasets/clean_movies_dataset.csv')
-    countries_df = pd.read_csv('../data/clean_datasets/clean_countries_dataset.csv')
-    genres_df = pd.read_csv('../data/clean_datasets/clean_genres_dataset.csv')
-    oscars_df = pd.read_csv('../data/clean_datasets/clean_the_oscar_awards_dataset.csv')
-    studios_df = pd.read_csv('../data/clean_datasets/clean_studios_dataset.csv')
-    rotten_df = pd.read_csv('../data/clean_datasets/clean_rotten_tomatoes_dataset.csv')
 
-    movies_df["movie_title"] = movies_df["movie_title"].astype("str")
-    films_countries=pd.merge(movies_df, countries_df, on='id')
-    us_films = films_countries[films_countries['country'] == 'USA']
-    us_films_genres= pd.merge(us_films, genres_df, on='id')
 
-    #grafici ordinati
-
-    # da mettere insieme al grafico animato "most_important_genres_over_the_time_america_plot"
-    productions_by_genre_and_year(us_films_genres)
-    oscar_wins_category_genre(oscars_df, us_films_genres)
-
-    # cercare un grafico intermedio tra oscar e a verage review score
-    rotten_tomatoes_american_films(rotten_df, us_films_genres)
-    lineplot_score_by_year(rotten_df, us_films)
-
-    #creare un collegamento tra i film americani e le lingue in cui sono stati tradotti
-    top_studios_by_films(us_films, studios_df)
-    studios_genres_heatmap(us_films,genres_df, studios_df)
-    plot_top_studios_avg_scores(us_films, studios_df, rotten_df)
-    # RKO e Republic sono fallite, ma RKO ha prodotto film iconici come "King Kong" e "Citizen Kane"
-    # mentre Republic ha prodotto molti film di serie B e western
-    # RKO  pur essendo fallita nel 1959, ha riportato la valutazione media più alta
-
-    # ci aspettavamo infatti valutazioni medie moderate,
-    # ma questo grafico mostra che studios come Warner Bros e Columbia (top produttori) hanno una media più bassa di uno studios fallito negli anni 50-60
-    # quindi RKO e Republic hanno prodotto film di alta qualità, ma non sono riusciti
-    # a mantenere la loro posizione nel mercato cinematografico, mentre Warner Bros e Columbia
-    # hanno continuato a prosperare e a produrre film di successo.
-
-#try_rotten_plot()
 
 def plot_us_coproduction_corridors(movies_df, countries_df):
     # Merge per associare ogni film ai suoi paesi di produzione
@@ -757,3 +720,46 @@ def scatter_us_coproduction_corridors(movies_df, countries_df, top_n=15):
     plt.colorbar(label='Numero di co-produzioni')
     plt.tight_layout()
     plt.show()
+
+
+
+def try_rotten_plot():
+    movies_df = pd.read_csv('../data/clean_datasets/clean_movies_dataset.csv')
+    countries_df = pd.read_csv('../data/clean_datasets/clean_countries_dataset.csv')
+    genres_df = pd.read_csv('../data/clean_datasets/clean_genres_dataset.csv')
+    oscars_df = pd.read_csv('../data/clean_datasets/clean_the_oscar_awards_dataset.csv')
+    studios_df = pd.read_csv('../data/clean_datasets/clean_studios_dataset.csv')
+    rotten_df = pd.read_csv('../data/clean_datasets/clean_rotten_tomatoes_dataset.csv')
+
+    movies_df["movie_title"] = movies_df["movie_title"].astype("str")
+    films_countries=pd.merge(movies_df, countries_df, on='id')
+    us_films = films_countries[films_countries['country'] == 'USA']
+    us_films_genres= pd.merge(us_films, genres_df, on='id')
+
+
+
+    #grafici ordinati
+
+    # da mettere insieme al grafico animato "most_important_genres_over_the_time_america_plot"
+#    productions_by_genre_and_year(us_films_genres)
+    oscar_wins_category_genre(oscars_df, us_films_genres)
+    # cercare un grafico intermedio tra oscar e a verage review score
+#    rotten_tomatoes_american_films(rotten_df, us_films_genres)
+    #lineplot_score_by_year(rotten_df, us_films)
+
+    #creare un collegamento tra i film americani e le lingue in cui sono stati tradotti
+#    top_studios_by_films(us_films, studios_df)
+#    studios_genres_heatmap(us_films,genres_df, studios_df)
+#    plot_top_studios_avg_scores(us_films, studios_df, rotten_df)
+    # RKO e Republic sono fallite, ma RKO ha prodotto film iconici come "King Kong" e "Citizen Kane"
+    # mentre Republic ha prodotto molti film di serie B e western
+    # RKO  pur essendo fallita nel 1959, ha riportato la valutazione media più alta
+
+    # ci aspettavamo infatti valutazioni medie moderate,
+    # ma questo grafico mostra che studios come Warner Bros e Columbia (top produttori) hanno una media più bassa di uno studios fallito negli anni 50-60
+    # quindi RKO e Republic hanno prodotto film di alta qualità, ma non sono riusciti
+    # a mantenere la loro posizione nel mercato cinematografico, mentre Warner Bros e Columbia
+    # hanno continuato a prosperare e a produrre film di successo.
+
+#try_rotten_plot()
+
