@@ -722,6 +722,100 @@ def scatter_us_coproduction_corridors(movies_df, countries_df, top_n=15):
     plt.show()
 
 
+def plot_rko_decline_analysis(us_films, studios_df):
+    """
+    Analizza e visualizza il declino di RKO Radio Pictures nel tempo,
+    confrontandolo con altri studios principali.
+    """
+    # Merge US films con studios
+    us_films_studios = pd.merge(us_films, studios_df, on='id', how='inner')
+
+    # Filtra i dati per un periodo ragionevole
+    us_films_studios = us_films_studios[
+        (us_films_studios['year_release'] >= 1920) &
+        (us_films_studios['year_release'] <= 1970)
+        ]
+
+    # Lista degli studios da confrontare (incluso RKO)
+    studios_to_compare = [
+        'RKO Radio Pictures',
+        'Warner Bros.',
+        'Columbia Pictures',
+        'Paramount Pictures',
+        'Metro-Goldwyn-Mayer (MGM)'
+    ]
+
+    # Filtra solo questi studios
+    filtered_data = us_films_studios[us_films_studios['studio'].isin(studios_to_compare)]
+
+    # Raggruppa per studio e anno, conta i film
+    yearly_production = filtered_data.groupby(['year_release', 'studio']).size().reset_index(name='film_count')
+
+    # Crea il grafico
+    plt.figure(figsize=(14, 8))
+
+    # Colori specifici per ogni studio
+    colors = {
+        'RKO Radio Pictures': 'red',
+        'Warner Bros.': 'blue',
+        'Columbia Pictures': 'green',
+        'Paramount Pictures': 'orange',
+        'Metro-Goldwyn-Mayer (MGM)': 'purple'
+    }
+
+    # Plot per ogni studio
+    for studio in studios_to_compare:
+        studio_data = yearly_production[yearly_production['studio'] == studio]
+
+        if studio == 'RKO Radio Pictures':
+            # Evidenzia RKO con linea più spessa
+            plt.plot(studio_data['year_release'], studio_data['film_count'],
+                     marker='o', label=studio, color=colors[studio], linewidth=3, markersize=6)
+        else:
+            plt.plot(studio_data['year_release'], studio_data['film_count'],
+                     marker='s', label=studio, color=colors[studio], linewidth=2, alpha=0.7)
+
+    # Aggiungi linea verticale per indicare il fallimento di RKO (1957)
+    plt.axvline(x=1957, color='red', linestyle='--', alpha=0.8, linewidth=2)
+    plt.text(1957.5, plt.ylim()[1] * 0.8, 'RKO fallisce\n(1957)',
+             fontsize=11, color='red', fontweight='bold')
+
+    # Personalizzazione del grafico
+    plt.title('Il Declino di RKO Radio Pictures vs Altri Major Studios (1920-1970)',
+              fontsize=16, fontweight='bold')
+    plt.xlabel('Anno', fontsize=12)
+    plt.ylabel('Numero di Film Prodotti', fontsize=12)
+    plt.legend(title='Studio', bbox_to_anchor=(1.05, 1), loc='upper left')
+    plt.grid(True, alpha=0.3)
+
+    # Aggiungi annotazioni per eventi chiave
+    plt.annotate('Periodo d\'oro\ndi RKO\n(1930-1940)',
+                 xy=(1935, 20), xytext=(1928, 25),
+                 arrowprops=dict(arrowstyle='->', color='red', alpha=0.7),
+                 fontsize=10, ha='center', color='darkred')
+
+    plt.tight_layout()
+    plt.show()
+
+    # Statistiche aggiuntive su RKO
+    rko_data = filtered_data[filtered_data['studio'] == 'RKO Radio Pictures']
+
+    print("=== ANALISI RKO RADIO PICTURES ===")
+    print(f"Periodo di attività: {rko_data['year_release'].min()} - {rko_data['year_release'].max()}")
+    print(f"Totale film prodotti: {len(rko_data)}")
+    print(
+        f"Picco di produzione: {rko_data.groupby('year_release').size().max()} film nel {rko_data.groupby('year_release').size().idxmax()}")
+    print(
+        f"Media film per anno: {len(rko_data) / (rko_data['year_release'].max() - rko_data['year_release'].min() + 1):.1f}")
+
+    # Ultimi anni di RKO
+    last_years = rko_data[rko_data['year_release'] >= 1950]
+    if not last_years.empty:
+        print(f"\nUltimi anni (1950-1957):")
+        print(f"Film prodotti negli ultimi 8 anni: {len(last_years)}")
+        print(f"Media negli ultimi anni: {len(last_years) / 8:.1f} film/anno")
+
+
 
 def try_rotten_plot():
     movies_df = pd.read_csv('../data/clean_datasets/clean_movies_dataset.csv')
@@ -742,7 +836,7 @@ def try_rotten_plot():
 
     # da mettere insieme al grafico animato "most_important_genres_over_the_time_america_plot"
 #    productions_by_genre_and_year(us_films_genres)
-    oscar_wins_category_genre(oscars_df, us_films_genres)
+    #oscar_wins_category_genre(oscars_df, us_films_genres)
     # cercare un grafico intermedio tra oscar e a verage review score
 #    rotten_tomatoes_american_films(rotten_df, us_films_genres)
     #lineplot_score_by_year(rotten_df, us_films)
@@ -760,6 +854,8 @@ def try_rotten_plot():
     # quindi RKO e Republic hanno prodotto film di alta qualità, ma non sono riusciti
     # a mantenere la loro posizione nel mercato cinematografico, mentre Warner Bros e Columbia
     # hanno continuato a prosperare e a produrre film di successo.
+
+    plot_rko_decline_analysis(us_films, studios_df)
 
 #try_rotten_plot()
 

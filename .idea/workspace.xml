@@ -5,8 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="068481dd-6f44-412b-9aff-715f2bc5cbd3" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/solution/cleaning_data_polizzi.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/solution/cleaning_data_polizzi.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/solution/cleaning_data_riccardi.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/solution/cleaning_data_riccardi.ipynb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/solution/cleaning_data_spinolo.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/solution/cleaning_data_spinolo.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/solution/general_analysis.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/solution/general_analysis.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/solution/support/functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/solution/support/functions.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -111,9 +116,6 @@
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
       <option name="SDK_HOME" value="" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/solution/support" />
       <option name="IS_MODULE_SDK" value="false" />
@@ -206,6 +208,7 @@
       <workItem from="1755800805835" duration="8233000" />
       <workItem from="1755849832570" duration="2623000" />
       <workItem from="1755870652378" duration="8208000" />
+      <workItem from="1755941094306" duration="2098000" />
     </task>
     <servers />
   </component>
