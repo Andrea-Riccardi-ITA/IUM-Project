@@ -238,6 +238,57 @@ def plot_genre_trends_with_periods(us_films_genres, historical_periods_df, top_n
     plt.tight_layout()
     plt.show()
 
+def plot_theme_trends_with_periods(us_films_themes, historical_periods_df, top_n_themes=6):
+    """
+    Plots yearly theme trends and overlays shaded historical periods.
+    Parameters:
+        us_films_themes (pd.DataFrame): DataFrame with ['year_release', 'theme'].
+        historical_periods_df (pd.DataFrame): DataFrame with ['start_year', 'end_year', 'event_name', 'category'].
+        top_n_themes (int): Number of top themes to plot.
+    """
+
+    us_films_themes = us_films_themes[
+        (us_films_themes['year_release'] >= 1900) &
+        (us_films_themes['year_release'] <= 2023)
+        ]
+
+    # Clean & prepare data
+    df = us_films_themes.dropna(subset=['year_release', 'theme']).copy()
+    df = df[df['year_release'].astype(str).str.isnumeric()]
+    df['year_release'] = df['year_release'].astype(int)
+
+    theme_counts_by_year = (
+        df.groupby(['year_release', 'theme'])
+        .size()
+        .reset_index(name='count')
+    )
+
+    top_themes = theme_counts_by_year.groupby('theme')['count'].sum().nlargest(top_n_themes).index
+
+    fig, ax = plt.subplots(figsize=(15, 8))
+
+    # Plot each top theme
+    for theme in top_themes:
+        subset = theme_counts_by_year[theme_counts_by_year['theme'] == theme]
+        ax.plot(subset['year_release'], subset['count'], label=theme)
+
+    # Shade historical periods
+    for _, row in historical_periods_df.iterrows():
+        ax.axvspan(row['start_year'], row['end_year'],
+                   color='gray', alpha=0.15)  # transparent shading
+        mid_point = (row['start_year'] + row['end_year']) / 2
+        ax.text(mid_point, ax.get_ylim()[1] * 0.9, row['event_name'],
+                ha='center', va='top', fontsize=8, rotation=90, alpha=0.7)
+
+    # Labels & style
+    ax.set_title("US Film Theme Trends with Historical Periods", fontsize=16)
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Number of Productions")
+    ax.legend(title="Themes")
+    ax.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.show()
+
 def plot_us_films_world_distribution(movies_countries, releases_df):
     """
     Mostra una mappa interattiva dei paesi (esclusi gli USA) in cui sono stati distribuiti i film prodotti negli USA.
@@ -741,10 +792,10 @@ def scatter_us_coproduction_corridors(movies_df, countries_df, top_n=15):
     plt.show()
 
 
-def plot_rko_decline_analysis(us_films, studios_df):
+def plot_rko_decline_analysis(us_films, studios_df, themes_df=None):
     """
     Analizza e visualizza il declino di RKO Radio Pictures nel tempo,
-    confrontandolo con altri studios principali.
+    confrontandolo con altri studios principali e includendo l'analisi dei temi.
     """
     # Merge US films con studios
     us_films_studios = pd.merge(us_films, studios_df, on='id', how='inner')
@@ -770,8 +821,11 @@ def plot_rko_decline_analysis(us_films, studios_df):
     # Raggruppa per studio e anno, conta i film
     yearly_production = filtered_data.groupby(['year_release', 'studio']).size().reset_index(name='film_count')
 
-    # Crea il grafico
-    plt.figure(figsize=(14, 8))
+    # Crea il grafico principale
+    fig, axes = plt.subplots(2, 2, figsize=(20, 16))
+
+    # Subplot 1: Produzione nel tempo (grafico principale esistente)
+    ax1 = axes[0, 0]
 
     # Colori specifici per ogni studio
     colors = {
@@ -788,30 +842,136 @@ def plot_rko_decline_analysis(us_films, studios_df):
 
         if studio == 'RKO Radio Pictures':
             # Evidenzia RKO con linea più spessa
-            plt.plot(studio_data['year_release'], studio_data['film_count'],
+            ax1.plot(studio_data['year_release'], studio_data['film_count'],
                      marker='o', label=studio, color=colors[studio], linewidth=3, markersize=6)
         else:
-            plt.plot(studio_data['year_release'], studio_data['film_count'],
+            ax1.plot(studio_data['year_release'], studio_data['film_count'],
                      marker='s', label=studio, color=colors[studio], linewidth=2, alpha=0.7)
 
-    # Aggiungi linea verticale per indicare il fallimento di RKO (1957)
-    plt.axvline(x=1957, color='red', linestyle='--', alpha=0.8, linewidth=2)
-    plt.text(1957.5, plt.ylim()[1] * 0.8, 'RKO fallisce\n(1957)',
+    # Aggiungi linea verticale per indicare il fallimento di RKO (1959)
+    ax1.axvline(x=1959, color='red', linestyle='--', alpha=0.8, linewidth=2)
+    ax1.text(1959.5, ax1.get_ylim()[1] * 0.8, 'RKO fallisce\n(1959)',
              fontsize=11, color='red', fontweight='bold')
 
     # Personalizzazione del grafico
-    plt.title('Il Declino di RKO Radio Pictures vs Altri Major Studios (1920-1970)',
-              fontsize=16, fontweight='bold')
-    plt.xlabel('Anno', fontsize=12)
-    plt.ylabel('Numero di Film Prodotti', fontsize=12)
-    plt.legend(title='Studio', bbox_to_anchor=(1.05, 1), loc='upper left')
-    plt.grid(True, alpha=0.3)
+    ax1.set_title('Il Declino di RKO Radio Pictures vs Altri Major Studios (1920-1970)',
+                  fontsize=14, fontweight='bold')
+    ax1.set_xlabel('Anno', fontsize=12)
+    ax1.set_ylabel('Numero di Film Prodotti', fontsize=12)
+    ax1.legend(title='Studio', loc='upper left')
+    ax1.grid(True, alpha=0.3)
 
     # Aggiungi annotazioni per eventi chiave
-    plt.annotate('Periodo d\'oro\ndi RKO\n(1930-1940)',
+    ax1.annotate('Periodo d\'oro\ndi RKO\n(1930-1940)',
                  xy=(1935, 20), xytext=(1928, 25),
                  arrowprops=dict(arrowstyle='->', color='red', alpha=0.7),
                  fontsize=10, ha='center', color='darkred')
+
+    # ANALISI DEI TEMI se disponibile
+    if themes_df is not None:
+        # Subplot 2: Analisi temi RKO vs periodo
+        ax2 = axes[0, 1]
+
+        # Merge film RKO con temi
+        rko_films = filtered_data[filtered_data['studio'] == 'RKO Radio Pictures']
+        rko_themes = pd.merge(rko_films, themes_df, on='id', how='inner')
+
+        if not rko_themes.empty:
+            # Analizza i temi per periodi: prima del 1960 vs dopo il 1960
+            early_period = rko_themes[rko_themes['year_release'] < 1960]
+            late_period = rko_themes[rko_themes['year_release'] >= 1960]
+
+            # Top temi per periodo
+            early_themes = early_period['theme'].value_counts().head(10)
+            late_themes = late_period['theme'].value_counts().head(10)
+
+            # Confronta i temi
+            y_pos = np.arange(len(early_themes))
+            ax2.barh(y_pos - 0.2, early_themes.values, 0.4, label='Prima del 1960', alpha=0.8, color='lightblue')
+
+            if not late_themes.empty:
+                late_themes_aligned = late_themes.reindex(early_themes.index, fill_value=0)
+                ax2.barh(y_pos + 0.2, late_themes_aligned.values, 0.4, label='1960+', alpha=0.8, color='red')
+
+            ax2.set_yticks(y_pos)
+            ax2.set_yticklabels(early_themes.index, fontsize=10)
+            ax2.set_xlabel('Numero di Film')
+            ax2.set_title('Temi nei Film RKO: Prima vs Dopo il 1960', fontsize=12, fontweight='bold')
+            ax2.legend()
+            ax2.grid(True, alpha=0.3, axis='x')
+
+        # Subplot 3: Evoluzione temi nel tempo
+        ax3 = axes[1, 0]
+
+        # Analizza l'evoluzione dei temi RKO nel tempo
+        rko_themes_time = rko_themes.groupby(['year_release', 'theme']).size().reset_index(name='count')
+
+        # Trova i top 5 temi RKO
+        top_rko_themes = rko_themes['theme'].value_counts().head(5).index
+
+        for theme in top_rko_themes:
+            theme_data = rko_themes_time[rko_themes_time['theme'] == theme]
+            if not theme_data.empty:
+                ax3.plot(theme_data['year_release'], theme_data['count'],
+                        marker='o', label=theme, linewidth=2)
+
+        ax3.axvline(x=1957, color='red', linestyle='--', alpha=0.8, linewidth=2)
+        ax3.set_title('Evoluzione Temi RKO nel Tempo', fontsize=12, fontweight='bold')
+        ax3.set_xlabel('Anno')
+        ax3.set_ylabel('Numero di Film per Tema')
+        ax3.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+        ax3.grid(True, alpha=0.3)
+
+        # Subplot 4: Confronto temi RKO vs altri studios negli anni '50
+        ax4 = axes[1, 1]
+
+        # Analizza temi di tutti gli studios negli anni '50
+        studios_50s = filtered_data[
+            (filtered_data['year_release'] >= 1950) &
+            (filtered_data['year_release'] <= 1957)
+        ]
+        studios_themes_50s = pd.merge(studios_50s, themes_df, on='id', how='inner')
+
+        # Confronta i temi più popolari negli anni '50
+        rko_themes_50s = studios_themes_50s[studios_themes_50s['studio'] == 'RKO Radio Pictures']['theme'].value_counts().head(8)
+        other_themes_50s = studios_themes_50s[studios_themes_50s['studio'] != 'RKO Radio Pictures']['theme'].value_counts().head(8)
+
+        if not rko_themes_50s.empty and not other_themes_50s.empty:
+            # Crea un confronto dei temi
+            all_themes = set(rko_themes_50s.index) | set(other_themes_50s.index)
+            theme_comparison = pd.DataFrame({
+                'RKO': [rko_themes_50s.get(theme, 0) for theme in all_themes],
+                'Altri Studios': [other_themes_50s.get(theme, 0) for theme in all_themes]
+            }, index=list(all_themes))
+
+            theme_comparison = theme_comparison.head(8)  # Top 8 per leggibilità
+
+            x = np.arange(len(theme_comparison))
+            width = 0.35
+
+            ax4.bar(x - width/2, theme_comparison['RKO'], width, label='RKO', alpha=0.8, color='red')
+            ax4.bar(x + width/2, theme_comparison['Altri Studios'], width, label='Altri Studios', alpha=0.8, color='blue')
+
+            ax4.set_xlabel('Temi')
+            ax4.set_ylabel('Numero di Film (1950-1957)')
+            ax4.set_title('Confronto Temi: RKO vs Altri Studios (1950-1957)', fontsize=12, fontweight='bold')
+            ax4.set_xticks(x)
+            ax4.set_xticklabels(theme_comparison.index, rotation=45, ha='right', fontsize=10)
+            ax4.legend()
+            ax4.grid(True, alpha=0.3, axis='y')
+
+    else:
+        # Se non ci sono dati sui temi, mostra solo analisi di base
+        ax2 = axes[0, 1]
+        ax2.text(0.5, 0.5, 'Dati sui temi non disponibili\nper analisi approfondita',
+                ha='center', va='center', transform=ax2.transAxes, fontsize=14)
+        ax2.set_title('Analisi Temi - Dati Non Disponibili', fontsize=12)
+
+        ax3 = axes[1, 0]
+        ax3.axis('off')
+
+        ax4 = axes[1, 1]
+        ax4.axis('off')
 
     plt.tight_layout()
     plt.show()
@@ -822,10 +982,8 @@ def plot_rko_decline_analysis(us_films, studios_df):
     print("=== ANALISI RKO RADIO PICTURES ===")
     print(f"Periodo di attività: {rko_data['year_release'].min()} - {rko_data['year_release'].max()}")
     print(f"Totale film prodotti: {len(rko_data)}")
-    print(
-        f"Picco di produzione: {rko_data.groupby('year_release').size().max()} film nel {rko_data.groupby('year_release').size().idxmax()}")
-    print(
-        f"Media film per anno: {len(rko_data) / (rko_data['year_release'].max() - rko_data['year_release'].min() + 1):.1f}")
+    print(f"Picco di produzione: {rko_data.groupby('year_release').size().max()} film nel {rko_data.groupby('year_release').size().idxmax()}")
+    print(f"Media film per anno: {len(rko_data) / (rko_data['year_release'].max() - rko_data['year_release'].min() + 1):.1f}")
 
     # Ultimi anni di RKO
     last_years = rko_data[rko_data['year_release'] >= 1950]
@@ -833,6 +991,44 @@ def plot_rko_decline_analysis(us_films, studios_df):
         print(f"\nUltimi anni (1950-1957):")
         print(f"Film prodotti negli ultimi 8 anni: {len(last_years)}")
         print(f"Media negli ultimi anni: {len(last_years) / 8:.1f} film/anno")
+
+    # Analisi tematiche se disponibili
+    if themes_df is not None:
+        rko_themes = pd.merge(rko_data, themes_df, on='id', how='inner')
+        if not rko_themes.empty:
+            print(f"\n=== ANALISI TEMATICHE RKO ===")
+            print(f"Film RKO con temi identificati: {len(rko_themes)}")
+
+            # Temi più frequenti nei periodi di successo vs declino
+            golden_age = rko_themes[(rko_themes['year_release'] >= 1930) & (rko_themes['year_release'] < 1950)]
+            decline_period = rko_themes[rko_themes['year_release'] >= 1950]
+
+            print(f"\nTemi principali nel periodo d'oro (1930-1949):")
+            if not golden_age.empty:
+                for theme, count in golden_age['theme'].value_counts().head(5).items():
+                    print(f"  - {theme}: {count} film")
+
+            print(f"\nTemi principali nel periodo di declino (1950-1957):")
+            if not decline_period.empty:
+                for theme, count in decline_period['theme'].value_counts().head(5).items():
+                    print(f"  - {theme}: {count} film")
+
+            # Analisi dei temi che sono scomparsi o diminuiti
+            if not golden_age.empty and not decline_period.empty:
+                golden_themes = set(golden_age['theme'].value_counts().head(10).index)
+                decline_themes = set(decline_period['theme'].value_counts().head(10).index)
+
+                lost_themes = golden_themes - decline_themes
+                if lost_themes:
+                    print(f"\nTemi popolari nel periodo d'oro ma assenti nel declino:")
+                    for theme in list(lost_themes)[:5]:
+                        print(f"  - {theme}")
+
+                print(f"\nPossibili cause del declino basate sui temi:")
+                print("  - RKO potrebbe aver continuato a produrre film su temi che")
+                print("    stavano diventando meno interessanti per il pubblico degli anni '50")
+                print("  - Mancato adattamento ai nuovi gusti cinematografici dell'era post-bellica")
+                print("  - Competizione con studios che si adattavano meglio ai temi contemporanei")
 
 
 
@@ -857,7 +1053,7 @@ def try_rotten_plot():
 #    productions_by_genre_and_year(us_films_genres)
     #oscar_wins_category_genre(oscars_df, us_films_genres)
     # cercare un grafico intermedio tra oscar e a verage review score
-#    rotten_tomatoes_american_films(rotten_df, us_films_genres)
+#    rotten_tomatoes_american_films(rotten_df, us_films)
     #lineplot_score_by_year(rotten_df, us_films)
 
     #creare un collegamento tra i film americani e le lingue in cui sono stati tradotti
@@ -874,7 +1070,6 @@ def try_rotten_plot():
     # a mantenere la loro posizione nel mercato cinematografico, mentre Warner Bros e Columbia
     # hanno continuato a prosperare e a produrre film di successo.
 
-    plot_rko_decline_analysis(us_films, studios_df)
+    #plot_rko_decline_analysis(us_films, studios_df)
 
 #try_rotten_plot()
-
