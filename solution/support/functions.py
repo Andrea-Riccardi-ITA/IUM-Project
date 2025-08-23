@@ -915,6 +915,145 @@ def plot_rko_decline_analysis(us_films, studios_df, themes_df=None):
 
 
 
+def plot_studios_by_genre(us_films, genres_df, studios_df, selected_genres):
+    """
+    Plots the number of studios producing American films, divided by genre.
+
+    Parameters:
+        us_films (pd.DataFrame): DataFrame containing American films.
+        genres_df (pd.DataFrame): DataFrame containing genres.
+        studios_df (pd.DataFrame): DataFrame containing studios.
+        selected_genres (list): List of genres to display in the plot.
+    """
+    # Merge US films with genres and studios
+    us_films_genres = pd.merge(us_films, genres_df, on='id')
+    us_films_studios = pd.merge(us_films_genres, studios_df, on='id')
+
+    # Filter for selected genres
+    filtered_data = us_films_studios[us_films_studios['genre'].isin(selected_genres)]
+
+    # Count the number of studios per genre
+    genre_studio_counts = (
+        filtered_data.groupby('genre')['studio']
+        .nunique()
+        .reset_index(name='studio_count')
+    )
+
+    # Plot the data
+    plt.figure(figsize=(12, 8))
+    sns.barplot(
+        x='studio_count',
+        y='genre',
+        data=genre_studio_counts,
+        palette='viridis'
+    )
+    plt.title('Number of Studios Producing American Films by Genre', fontsize=16)
+    plt.xlabel('Number of Studios', fontsize=14)
+    plt.ylabel('Genre', fontsize=14)
+    plt.grid(True, axis='x', alpha=0.3)
+    plt.tight_layout()
+    plt.show()
+
+
+
+def documentary_studios_genre_analysis(us_films, genres_df, studios_df, top_n=10):
+    # Merge US films with genres and studios
+    us_films_genres = pd.merge(us_films, genres_df, on='id')
+    us_films_studios = pd.merge(us_films_genres, studios_df, on='id')
+
+    # Filter for documentaries
+    documentaries = us_films_studios[us_films_studios['genre'] == 'Documentary']
+
+    # Get top N studios by documentary production
+    top_studios = documentaries['studio'].value_counts().head(top_n).index
+
+    # Filter films by top studios
+    top_studios_films = us_films_studios[us_films_studios['studio'].isin(top_studios)]
+
+    # Create a pivot table for genres and studios
+    pivot_data = pd.pivot_table(
+        top_studios_films,
+        values='id',
+        index='studio',
+        columns='genre',
+        aggfunc='count',
+        fill_value=0
+    )
+
+    # Plot the heatmap
+    plt.figure(figsize=(15, 10))
+    sns.heatmap(
+        pivot_data,
+        cmap='YlGnBu',
+        annot=True,
+        fmt='d',
+        cbar_kws={'label': 'Number of Films'}
+    )
+    plt.title('Genre Distribution for Top 10 Studios by Documentary Production')
+    plt.xlabel('Genre')
+    plt.ylabel('Studio')
+    plt.xticks(rotation=45, ha='right')
+    plt.tight_layout()
+    plt.show()
+
+
+
+
+
+
+def plot_documentary_distribution_no_outliers(us_films, genres_df, studios_df):
+    # Merge US films with genres and studios
+    us_films_genres = pd.merge(us_films, genres_df, on='id')
+    us_films_studios = pd.merge(us_films_genres, studios_df, on='id')
+
+    # Filter for documentaries
+    documentaries = us_films_studios[us_films_studios['genre'] == 'Documentary']
+
+    # Count the number of documentaries produced by each studio
+    studio_doc_counts = (
+        documentaries.groupby('studio')['id']
+        .count()
+        .reset_index(name='documentary_count')
+    )
+
+    print(studio_doc_counts.describe())
+
+    # Identify outliers using the IQR method
+    Q1 = studio_doc_counts['documentary_count'].quantile(0.25)
+    Q3 = studio_doc_counts['documentary_count'].quantile(0.75)
+    IQR = Q3 - Q1
+    lower_bound = Q1 - 1.5 * IQR
+    upper_bound = Q3 + 1.5 * IQR
+
+    # Filter out outliers
+    filtered_counts = studio_doc_counts[
+        (studio_doc_counts['documentary_count'] >= lower_bound) &
+        (studio_doc_counts['documentary_count'] <= upper_bound)
+    ]
+
+    # Plot the distribution without outliers
+    plt.figure(figsize=(12, 8))
+    sns.histplot(filtered_counts['documentary_count'], kde=True, color='skyblue', bins=20)
+    plt.title('Distribution of Documentary Production by Studios (Without Outliers)', fontsize=16)
+    plt.xlabel('Number of Documentaries Produced', fontsize=14)
+    plt.ylabel('Frequency', fontsize=14)
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.show()
+
+def count_documentary_productions(us_films, genres_df):
+    # Merge US films with genres
+    us_films_genres = pd.merge(us_films, genres_df, on='id')
+
+    # Filter for documentaries
+    documentaries = us_films_genres[us_films_genres['genre'] == 'Documentary']
+
+    # Count the number of documentary productions
+    documentary_count = len(documentaries)
+
+    return documentary_count
+
+
 def try_rotten_plot():
     movies_df = pd.read_csv('../data/clean_datasets/clean_movies_dataset.csv')
     countries_df = pd.read_csv('../data/clean_datasets/clean_countries_dataset.csv')
@@ -954,5 +1093,11 @@ def try_rotten_plot():
     # hanno continuato a prosperare e a produrre film di successo.
 
     #plot_rko_decline_analysis(us_films, studios_df)
+    documentary_studios_genre_analysis(us_films, genres_df, studios_df)
+    plot_studios_by_genre(us_films, genres_df, studios_df,
+                          ["Documentary", "Drama", "Comedy", "Horror", "Action", "Thriller", "Animation", "Romance"])
+    plot_documentary_distribution_no_outliers(us_films, us_films_genres, studios_df)
+    documentary_count = count_documentary_productions(us_films, genres_df)
+    print(f"Number of documentary productions: {documentary_count}")
 
-#try_rotten_plot()
+try_rotten_plot()
