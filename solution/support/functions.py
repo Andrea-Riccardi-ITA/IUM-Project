@@ -659,7 +659,26 @@ def plot_top_studios_avg_scores(us_films, studios_df, rotten_tomatoes_df, top_n=
     plt.show()
 
 
+def studios_documentary_production(us_films, genres_df, studios_df, top_n=10):
+    # Unisci i dati per ottenere solo i film documentari prodotti negli USA
+    us_films_genres = pd.merge(us_films, genres_df, on='id')
+    documentaries = us_films_genres[us_films_genres['genre'] == 'Documentary']
+    documentaries_studios = pd.merge(documentaries, studios_df, on='id', how='left')
 
+    # Conta il numero di documentari per studio
+    studio_counts = documentaries_studios['studio'].value_counts().reset_index()
+    studio_counts.columns = ['studio', 'documentary_count']
+    top_studios = studio_counts.head(top_n)
+
+    # Grafico a barre
+    plt.figure(figsize=(12, 7))
+    sns.barplot(data=top_studios, x='documentary_count', y='studio', palette='Blues_d')
+    plt.title(f'Top {top_n} studi per produzione di documentari')
+    plt.xlabel('Numero di documentari prodotti')
+    plt.ylabel('Studio')
+    plt.grid(True, axis='x', alpha=0.3)
+    plt.tight_layout()
+    plt.show()
 
 def plot_us_coproduction_corridors(movies_df, countries_df):
     # Merge per associare ogni film ai suoi paesi di produzione
