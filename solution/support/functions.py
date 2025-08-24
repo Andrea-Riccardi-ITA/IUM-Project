@@ -841,26 +841,54 @@ def plot_rko_decline_analysis(us_films, studios_df, themes_df=None):
                  xy=(1935, 20), xytext=(1928, 25),
                  arrowprops=dict(arrowstyle='->', color='red', alpha=0.7),
                  fontsize=10, ha='center', color='darkred')
+
     if themes_df is not None:
         ax2 = axes[0, 1]
         rko_films = filtered_data[filtered_data['studio'] == 'RKO Radio Pictures']
         rko_themes = pd.merge(rko_films, themes_df, on='id', how='inner')
+
         if not rko_themes.empty:
-            early_period = rko_themes[rko_themes['year_release'] < 1960]
-            late_period = rko_themes[rko_themes['year_release'] >= 1960]
-            early_themes = early_period['theme'].value_counts().head(10)
-            late_themes = late_period['theme'].value_counts().head(10)
-            y_pos = np.arange(len(early_themes))
-            ax2.barh(y_pos - 0.2, early_themes.values, 0.4, label='Prima del 1960', alpha=0.8, color='lightblue')
-            if not late_themes.empty:
-                late_themes_aligned = late_themes.reindex(early_themes.index, fill_value=0)
-                ax2.barh(y_pos + 0.2, late_themes_aligned.values, 0.4, label='1960+', alpha=0.8, color='red')
-            ax2.set_yticks(y_pos)
-            ax2.set_yticklabels(early_themes.index, fontsize=10)
-            ax2.set_xlabel('Numero di Film')
-            ax2.set_title('Temi nei Film RKO: Prima vs Dopo il 1960', fontsize=12, fontweight='bold')
-            ax2.legend()
-            ax2.grid(True, alpha=0.3, axis='x')
+            # Get RKO themes from 1950 to 1960 (final decade before closure)
+            final_decade = rko_themes[
+                (rko_themes['year_release'] >= 1950) &
+                (rko_themes['year_release'] <= 1960)
+            ]
+            rko_final_themes = final_decade['theme'].value_counts().head(10)
+
+            if not rko_final_themes.empty:
+                # Prepare data for radar chart - only RKO themes from 1950-1960
+                themes = rko_final_themes.index.tolist()
+                values = rko_final_themes.values.tolist()
+
+                # Create radar chart
+                angles = np.linspace(0, 2 * np.pi, len(themes), endpoint=False).tolist()
+                angles += angles[:1]  # Complete the circle
+                values += values[:1]  # Complete the circle
+
+                ax2 = plt.subplot(2, 2, 2, projection='polar')
+
+                # Plot RKO themes (1950-1960)
+                ax2.plot(angles, values, 'o-', linewidth=3, label='RKO Radio Pictures (1950-1960)', color='darkred', markersize=8)
+                ax2.fill(angles, values, alpha=0.35, color='lightcoral')
+
+                # Customize radar chart
+                ax2.set_xticks(angles[:-1])
+                ax2.set_xticklabels(themes, fontsize=10)
+                ax2.set_ylim(0, max(values[:-1]) * 1.1)
+                ax2.set_title('Temi Principali nei Film RKO\n(Decennio Finale: 1950-1960)', fontsize=12, fontweight='bold', pad=20)
+                ax2.legend(loc='upper right', bbox_to_anchor=(1.3, 1.0))
+                ax2.grid(True)
+
+                # Add value labels on the radar chart
+                for angle, value, theme in zip(angles[:-1], values[:-1], themes):
+                    ax2.text(angle, value + max(values[:-1]) * 0.05, str(value),
+                            ha='center', va='center', fontsize=9, fontweight='bold', color='darkred')
+            else:
+                ax2.text(0.5, 0.5, 'Nessun dato sui temi RKO\ndisponibile per il periodo 1950-1960',
+                         ha='center', va='center', transform=ax2.transAxes, fontsize=12)
+                ax2.set_title('Temi RKO (1950-1960) - Dati Non Disponibili', fontsize=12)
+
+        # ...existing code for ax3 and ax4...
         ax3 = axes[1, 0]
         rko_themes_time = rko_themes.groupby(['year_release', 'theme']).size().reset_index(name='count')
         top_rko_themes = rko_themes['theme'].value_counts().head(5).index
@@ -869,16 +897,17 @@ def plot_rko_decline_analysis(us_films, studios_df, themes_df=None):
             if not theme_data.empty:
                 ax3.plot(theme_data['year_release'], theme_data['count'],
                          marker='o', label=theme, linewidth=2)
-        ax3.axvline(x=1957, color='red', linestyle='--', alpha=0.8, linewidth=2)
+        ax3.axvline(x=1960, color='red', linestyle='--', alpha=0.8, linewidth=2)
         ax3.set_title('Evoluzione Temi RKO nel Tempo', fontsize=12, fontweight='bold')
         ax3.set_xlabel('Anno')
         ax3.set_ylabel('Numero di Film per Tema')
         ax3.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
         ax3.grid(True, alpha=0.3)
+
         ax4 = axes[1, 1]
         studios_50s = filtered_data[
             (filtered_data['year_release'] >= 1950) &
-            (filtered_data['year_release'] <= 1957)
+            (filtered_data['year_release'] <= 1960)
             ]
         studios_themes_50s = pd.merge(studios_50s, themes_df, on='id', how='inner')
         rko_themes_50s = studios_themes_50s[studios_themes_50s['studio'] == 'RKO Radio Pictures']['theme'].value_counts().head(8)
@@ -895,8 +924,8 @@ def plot_rko_decline_analysis(us_films, studios_df, themes_df=None):
             ax4.bar(x - width/2, theme_comparison['RKO'], width, label='RKO', alpha=0.8, color='red')
             ax4.bar(x + width/2, theme_comparison['Altri Studios'], width, label='Altri Studios', alpha=0.8, color='blue')
             ax4.set_xlabel('Temi')
-            ax4.set_ylabel('Numero di Film (1950-1957)')
-            ax4.set_title('Confronto Temi: RKO vs Altri Studios (1950-1957)', fontsize=12, fontweight='bold')
+            ax4.set_ylabel('Numero di Film (1950-1960)')
+            ax4.set_title('Confronto Temi: RKO vs Altri Studios (1950-1960)', fontsize=12, fontweight='bold')
             ax4.set_xticks(x)
             ax4.set_xticklabels(theme_comparison.index, rotation=45, ha='right', fontsize=10)
             ax4.legend()
@@ -910,6 +939,7 @@ def plot_rko_decline_analysis(us_films, studios_df, themes_df=None):
         ax3.axis('off')
         ax4 = axes[1, 1]
         ax4.axis('off')
+
     plt.tight_layout()
     plt.show()
 

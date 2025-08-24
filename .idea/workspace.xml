@@ -5,6 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="068481dd-6f44-412b-9aff-715f2bc5cbd3" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/solution/general_analysis.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/solution/general_analysis.ipynb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/solution/support/functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/solution/support/functions.py" afterDir="false" />
@@ -139,7 +140,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-41e8cd69c857-64d779b69b7a-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-251.26927.90" />
+        <option value="bundled-js-predefined-d6986cc7102b-e03c56caf84a-JavaScript-PY-252.23892.515" />
+        <option value="bundled-python-sdk-7e47963ff851-f0eec537fc84-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-252.23892.515" />
       </set>
     </attachedChunks>
   </component>
@@ -208,6 +210,8 @@
       <workItem from="1755870652378" duration="8208000" />
       <workItem from="1755941094306" duration="2098000" />
       <workItem from="1755951505234" duration="5162000" />
+      <workItem from="1756039474716" duration="919000" />
+      <workItem from="1756042588954" duration="5568000" />
     </task>
     <servers />
   </component>
