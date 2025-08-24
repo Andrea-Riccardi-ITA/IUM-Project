@@ -1100,4 +1100,4 @@ def try_rotten_plot():
     documentary_count = count_documentary_productions(us_films, genres_df)
     print(f"Number of documentary productions: {documentary_count}")
 
-try_rotten_plot()
+#try_rotten_plot()
