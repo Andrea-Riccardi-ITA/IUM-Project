@@ -1,3 +1,5 @@
+from io import StringIO
+
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -13,6 +15,59 @@ sns.set_palette('Set2')
 plt.rcParams['figure.figsize'] = (12, 8)
 plt.rcParams['font.size'] = 12
 
+def plot_global_movie_production_by_country(movies_df, countries_df):
+    """
+    Crea un grafico a torta che mostra la produzione cinematografica globale suddivisa per paese.
+    Mostra i primi 10 paesi e raggruppa gli altri in 'Others'.
+    """
+    # Unisci i dati per associare ogni film al suo paese
+    movies_countries = pd.merge(movies_df, countries_df, on='id')
+    # Conta il numero di film prodotti per paese
+    country_production = movies_countries['country'].value_counts().reset_index()
+    country_production.columns = ['country', 'count']
+
+    # Ordina e seleziona i primi 10 paesi
+    top_countries = country_production.head(10).copy()
+    others_count = country_production.iloc[10:]['count'].sum()
+    # Aggiungi la categoria 'Others'
+    others_row = pd.DataFrame({'country': ['Others'], 'count': [others_count]})
+    top_countries = pd.concat([top_countries, others_row], ignore_index=True)
+
+    # Calcola le percentuali
+    total_movies = top_countries['count'].sum()
+    top_countries['percentage'] = (top_countries['count'] / total_movies * 100).round(1)
+
+    # Crea il grafico a torta
+    plt.figure(figsize=(14, 10))
+    wedges, texts, autotexts = plt.pie(
+        top_countries['count'],
+        labels=top_countries['country'],
+        autopct='%1.1f%%',
+        startangle=90,
+        explode=[0.1 if i == 0 else 0 for i in range(len(top_countries))],
+        shadow=True,
+        textprops={'fontsize': 12}
+    )
+
+    legend_labels = [f"{country} ({count:,} film, {pct}%)"
+                     for country, count, pct in zip(
+            top_countries['country'],
+            top_countries['count'],
+            top_countries['percentage']
+        )]
+
+    plt.legend(
+        wedges,
+        legend_labels,
+        title=f"Paesi (Totale: {total_movies:,} film)",
+        loc="center left",
+        bbox_to_anchor=(1, 0, 0.5, 1)
+    )
+
+    plt.title('Produzione Cinematografica Globale per Paese', fontsize=18)
+    plt.axis('equal')
+    plt.tight_layout()
+    plt.show()
 
 def total_global_productions_plot(yearly_productions):
     total_eastern = yearly_productions['Eastern'].sum()
@@ -188,19 +243,13 @@ def fetch_historical_events(start_year=1900, end_year=2023, api_key=None, countr
 
 def plot_genre_trends_with_periods(us_films_genres, historical_periods_df, top_n_genres=5):
     """
-    Plots yearly genre trends and overlays shaded historical periods.['Comedy', 'Adventure', 'Thriller', 'Drama', 'Science Fiction', 'Action', 'Music', 'Romance', 'History', 'Crime', 'Animation', 'Mystery', 'Horror', 'Family', 'Fantasy', 'War', 'Western', 'TV Movie', 'Documentary']
-    Parameters:
-        us_films_genres (pd.DataFrame): DataFrame with ['year_release', 'genre'].
-        historical_periods_df (pd.DataFrame): DataFrame with ['start_year', 'end_year', 'event_name', 'category'].
-        top_n_genres (int): Number of top genres to plot.
+    Plotta i trend annuali dei generi e sovrappone i periodi storici ombreggiati, con etichette leggibili.
     """
-
     us_films_genres = us_films_genres[
         (us_films_genres['year_release'] >= 1900) &
         (us_films_genres['year_release'] <= 2023)
         ]
 
-    # Clean & prepare data
     df = us_films_genres.dropna(subset=['year_release', 'genre']).copy()
     df = df[df['year_release'].astype(str).str.isnumeric()]
     df['year_release'] = df['year_release'].astype(int)
@@ -211,25 +260,28 @@ def plot_genre_trends_with_periods(us_films_genres, historical_periods_df, top_n
         .reset_index(name='count')
     )
 
+    # Scegli i generi da plottare (puoi personalizzare qui)
     top_genres = genre_counts_by_year.groupby('genre')['count'].sum().nlargest(top_n_genres).index
-    top_genres=["Western","War","Animation","Comedy", "Horror", "Drama"]
+    # top_genres = ["Western","War","Animation","Comedy", "Horror", "Drama"]
 
     fig, ax = plt.subplots(figsize=(15, 8))
 
-    # Plot each top genre
     for genre in top_genres:
         subset = genre_counts_by_year[genre_counts_by_year['genre'] == genre]
         ax.plot(subset['year_release'], subset['count'], label=genre)
 
-    # Shade historical periods
-    for _, row in historical_periods_df.iterrows():
-        ax.axvspan(row['start_year'], row['end_year'],
-                   color='gray', alpha=0.15)  # transparent shading
+    # Alterna la posizione delle etichette per evitare sovrapposizioni
+    ylim = ax.get_ylim()
+    for i, (_, row) in enumerate(historical_periods_df.iterrows()):
+        ax.axvspan(row['start_year'], row['end_year'], color='gray', alpha=0.15)
         mid_point = (row['start_year'] + row['end_year']) / 2
-        ax.text(mid_point, ax.get_ylim()[1] * 0.9, row['event_name'],
-                ha='center', va='top', fontsize=8, rotation=90, alpha=0.7)
+        y_pos = ylim[1] * (0.93 if i % 2 == 0 else 0.80)
+        ax.text(
+            mid_point, y_pos, row['event_name'],
+            ha='center', va='top', fontsize=9, rotation=90, alpha=0.8,
+            bbox=dict(facecolor='white', alpha=0.7, edgecolor='none', boxstyle='round,pad=0.2')
+        )
 
-    # Labels & style
     ax.set_title("US Film Genre Trends with Historical Periods", fontsize=16)
     ax.set_xlabel("Year")
     ax.set_ylabel("Number of Productions")
