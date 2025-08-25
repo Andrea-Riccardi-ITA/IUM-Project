@@ -17,9 +17,13 @@ plt.rcParams['font.size'] = 12
 
 def plot_global_movie_production_by_country(movies_df, countries_df):
     """
-    Crea un grafico a torta che mostra la produzione cinematografica globale suddivisa per paese.
-    Mostra i primi 10 paesi e raggruppa gli altri in 'Others'.
-    """
+        Creates a pie chart showing global movie production by country, highlighting the top 10 countries
+        and grouping others into 'Others'.
+
+        Parameters:
+            movies_df (pd.DataFrame): DataFrame containing movie data.
+            countries_df (pd.DataFrame): DataFrame containing country data.
+        """
     # Unisci i dati per associare ogni film al suo paese
     movies_countries = pd.merge(movies_df, countries_df, on='id')
     # Conta il numero di film prodotti per paese
@@ -70,6 +74,12 @@ def plot_global_movie_production_by_country(movies_df, countries_df):
     plt.show()
 
 def total_global_productions_plot(yearly_productions):
+    """
+        Plots a bar chart showing the total global movie production numbers for Eastern, Western, and Other categories.
+
+        Parameters:
+            yearly_productions (pd.DataFrame): DataFrame with production counts by category.
+        """
     total_eastern = yearly_productions['Eastern'].sum()
     total_western = yearly_productions['Western'].sum()
     total_other=yearly_productions['Other'].sum()
@@ -94,6 +104,12 @@ def total_global_productions_plot(yearly_productions):
     plt.show()
 
 def global_cinematographic_production_plot(country_production):
+    """
+        Creates a pie chart showing global cinematographic production by country, highlighting the top 10 countries.
+
+        Parameters:
+            country_production (pd.DataFrame): DataFrame with production counts by country.
+        """
     #country_production = production_data.groupby('country').size().reset_index(name='count')
 
     # Sort by movie count in descending order
@@ -141,6 +157,12 @@ def global_cinematographic_production_plot(country_production):
     plt.show()
 
 def american_film_production_plot(yearly):
+    """
+        Plots the number of American films produced over time.
+
+        Parameters:
+            yearly (pd.DataFrame): DataFrame with yearly production counts.
+        """
     # Plot
     plt.figure(figsize=(12, 8))
     plt.plot(yearly['year_release'], yearly['count'], marker='o')
@@ -152,7 +174,12 @@ def american_film_production_plot(yearly):
     plt.show()
 
 def most_important_genres_over_the_time_america_plot(us_films_genres):
-    # Pulizia dati
+    """
+        Creates an animated bar chart showing the most important genres in American films over time.
+
+        Parameters:
+            us_films_genres (pd.DataFrame): DataFrame containing American films and their genres.
+        """
     us_films_genres = us_films_genres.dropna(subset=['year_release', 'genre'])
     us_films_genres = us_films_genres[us_films_genres['year_release'].astype(str).str.isnumeric()]
     us_films_genres['year_release'] = us_films_genres['year_release'].astype(int)
@@ -243,7 +270,12 @@ def fetch_historical_events(start_year=1900, end_year=2023, api_key=None, countr
 
 def plot_genre_trends_with_periods(us_films_genres, historical_periods_df, top_n_genres=5):
     """
-    Plotta i trend annuali dei generi e sovrappone i periodi storici ombreggiati, con etichette leggibili.
+    Plots yearly genre trends and overlays historical periods.
+
+    Parameters:
+        us_films_genres (pd.DataFrame): DataFrame with film genres.
+        historical_periods_df (pd.DataFrame): DataFrame with historical periods.
+        top_n_genres (int): Number of top genres to plot.
     """
     us_films_genres = us_films_genres[
         (us_films_genres['year_release'] >= 1900) &
@@ -343,7 +375,11 @@ def plot_theme_trends_with_periods(us_films_themes, historical_periods_df, top_n
 
 def plot_us_films_world_distribution(movies_countries, releases_df):
     """
-    Mostra una mappa interattiva dei paesi (esclusi gli USA) in cui sono stati distribuiti i film prodotti negli USA.
+    Displays an interactive map of countries (excluding the USA) where American films were distributed.
+
+    Parameters:
+    movies_countries (pd.DataFrame): DataFrame with movie-country associations.
+    releases_df (pd.DataFrame): DataFrame with release data.
     """
     # Filtra i film prodotti negli USA
     us_films = movies_countries[movies_countries['country'] == 'USA'][['id']]
@@ -377,7 +413,12 @@ def plot_us_films_world_distribution(movies_countries, releases_df):
 
 def plot_top_languages_trend_for_us_films(movies_countries, languages_df, top_n=10):
     """
-    Line chart statico: mostra l'andamento delle top lingue (escluso inglese) in cui i film americani sono tradotti per decade.
+    Plots the trend of the top languages (excluding English) in which American films were translated.
+
+    Parameters:
+        movies_countries (pd.DataFrame): DataFrame with movie-country associations.
+        languages_df (pd.DataFrame): DataFrame with language data.
+        top_n (int): Number of top languages to plot.
     """
     # Unisci film USA con lingue e anni
     us_films = movies_countries[movies_countries['country'] == 'USA'][['id', 'year_release']]
@@ -418,7 +459,13 @@ def plot_top_languages_trend_for_us_films(movies_countries, languages_df, top_n=
 # ani1.event_source.start()
 def animated_country_production_race(movies_countries, start_year=1920, end_year=2023, top_n=10):
     """
-    Grafico a barre animato che mostra la "gara" tra i paesi produttori di film nel tempo.
+    Creates an animated bar chart showing the race between countries in film production over time.
+
+    Parameters:
+        movies_countries (pd.DataFrame): DataFrame with movie-country associations.
+        start_year (int): Start year.
+        end_year (int): End year.
+        top_n (int): Number of top countries to display.
     """
     # Preparazione dati
     df = movies_countries[(movies_countries['year_release'] >= start_year) &
@@ -469,6 +516,13 @@ def animated_country_production_race(movies_countries, start_year=1920, end_year
 
 #scatter plot of average review scores vs film production along the years
 def lineplot_score_by_year(rotten_tomatoes_df, us_films):
+    """
+        Plots a line chart comparing average review scores and film production over time.
+
+        Parameters:
+            rotten_tomatoes_df (pd.DataFrame): DataFrame with Rotten Tomatoes data.
+            us_films (pd.DataFrame): DataFrame with American films.
+    """
     # Merge the dataframes
     merged_df = pd.merge(rotten_tomatoes_df, us_films, on='movie_title')
 
@@ -512,7 +566,13 @@ def lineplot_score_by_year(rotten_tomatoes_df, us_films):
 
 #HEATMAP OF AVERAGE REVIEW SCORES BY GENRE AND YEAR GROUP
 def rotten_tomatoes_american_films(rotten_tomatoes_df, us_films):
+    """
+        Creates a heatmap of average review scores by genre and year group.
 
+        Parameters:
+            rotten_tomatoes_df (pd.DataFrame): DataFrame with Rotten Tomatoes data.
+            us_films (pd.DataFrame): DataFrame with American films.
+        """
 
     # Merge the dataframes
     us_rotten_reviews = pd.merge(rotten_tomatoes_df, us_films, on='movie_title')
@@ -545,6 +605,12 @@ def rotten_tomatoes_american_films(rotten_tomatoes_df, us_films):
 
 # HEATMAP OF PRODUCTIONS BY GENRE AND YEAR
 def productions_by_genre_and_year(us_films_genres):
+    """
+        Creates a heatmap showing the number of productions by genre and year.
+
+        Parameters:
+            us_films_genres (pd.DataFrame): DataFrame with American films and their genres.
+        """
     us_films_genres['year_group'] = (us_films_genres['year_release'] // 10) * 10
 
     pivot_data = us_films_genres.pivot_table(
@@ -571,6 +637,14 @@ def productions_by_genre_and_year(us_films_genres):
 
 #plot that displays the top 10 studios by number of films produced in the US, with a bar chart showing the number of films produced by each studio.
 def top_studios_by_films(us_films, studios_df, top_n=10):
+    """
+        Displays the top studios by the number of films produced in the US.
+
+        Parameters:
+            us_films (pd.DataFrame): DataFrame with American films.
+            studios_df (pd.DataFrame): DataFrame with studio data.
+            top_n (int): Number of top studios to display.
+        """
     # Merge US films with studios
     merged_df = pd.merge(us_films, studios_df, on='id', how='left')
 
@@ -599,7 +673,14 @@ def top_studios_by_films(us_films, studios_df, top_n=10):
 
 # heatmap that relates the studios with the genres they produce, showing the number of films produced by each studio in each genre.
 def studios_genres_heatmap(us_films,genres_df, studios_df):
+    """
+        Creates a heatmap showing the number of films produced by each studio in each genre.
 
+        Parameters:
+            us_films (pd.DataFrame): DataFrame with American films.
+            genres_df (pd.DataFrame): DataFrame with genre data.
+            studios_df (pd.DataFrame): DataFrame with studio data.
+        """
     #get top ten studios by number of films produced in usa
     # Merge US films with studios
     us_films_filtered=us_films[ us_films['minute'] <= 240 ]
@@ -652,13 +733,18 @@ def studios_genres_heatmap(us_films,genres_df, studios_df):
 
     plt.show(block=False)  # Non-blocking so prints appear immediately
 
-
-
 # OSCAR_DF: year_film,year_ceremony,ceremony,category,name,movie_title,winner
 #us_films_genres: id,movie_title,year_release,tagline,description,minute,rating,country,genre
 #studios_df: id(foreign key), studio
 #HEATMAP OF OSCAR WINS BY GENRE AND CATEGORY
 def oscar_wins_category_genre(oscars_df, us_films_genres):
+    """
+        Creates a heatmap showing Oscar wins by genre and category.
+
+        Parameters:
+            oscars_df (pd.DataFrame): DataFrame with Oscar data.
+            us_films_genres (pd.DataFrame): DataFrame with American films and their genres.
+        """
     # Merge Oscar data with US films and genres
     merged_df = pd.merge(oscars_df[oscars_df['winner'] == True],
                          us_films_genres[['movie_title', 'genre']],
@@ -697,11 +783,15 @@ def oscar_wins_category_genre(oscars_df, us_films_genres):
     plt.tight_layout()
     plt.show()
 
-
 def plot_top_studios_avg_scores(us_films, studios_df, rotten_tomatoes_df, top_n=10):
     """
-    Crea un grafico a barre che mostra la media dei voti dei top 10 studios americani
-    basato sui dati di Rotten Tomatoes.
+    Plots the average review scores of the top studios based on Rotten Tomatoes data.
+
+    Parameters:
+        us_films (pd.DataFrame): DataFrame with American films.
+        studios_df (pd.DataFrame): DataFrame with studio data.
+        rotten_tomatoes_df (pd.DataFrame): DataFrame with Rotten Tomatoes data.
+        top_n (int): Number of top studios to display.
     """
     # Merge US films con studios
     us_films_studios = pd.merge(us_films, studios_df, on='id', how='inner')
@@ -761,8 +851,16 @@ def plot_top_studios_avg_scores(us_films, studios_df, rotten_tomatoes_df, top_n=
     plt.tight_layout()
     plt.show()
 
-
 def studios_documentary_production(us_films, genres_df, studios_df, top_n=10):
+    """
+        Displays the top studios by the number of documentaries produced.
+
+        Parameters:
+            us_films (pd.DataFrame): DataFrame with American films.
+            genres_df (pd.DataFrame): DataFrame with genre data.
+            studios_df (pd.DataFrame): DataFrame with studio data.
+            top_n (int): Number of top studios to display.
+        """
     # Unisci i dati per ottenere solo i film documentari prodotti negli USA
     us_films_genres = pd.merge(us_films, genres_df, on='id')
     documentaries = us_films_genres[us_films_genres['genre'] == 'Documentary']
@@ -784,6 +882,13 @@ def studios_documentary_production(us_films, genres_df, studios_df, top_n=10):
     plt.show()
 
 def plot_us_coproduction_corridors(movies_df, countries_df):
+    """
+        Visualizes co-productions between the USA and other countries as a graph.
+
+        Parameters:
+            movies_df (pd.DataFrame): DataFrame with movie data.
+            countries_df (pd.DataFrame): DataFrame with country data.
+        """
     # Merge per associare ogni film ai suoi paesi di produzione
     movies_countries = pd.merge(movies_df, countries_df, on='id')
     # Raggruppa i paesi per film
@@ -815,6 +920,14 @@ def plot_us_coproduction_corridors(movies_df, countries_df):
     plt.show()
 
 def scatter_us_coproduction_corridors(movies_df, countries_df, top_n=15):
+    """
+        Creates a scatter plot showing the number of co-productions between the USA and other countries.
+
+        Parameters:
+            movies_df (pd.DataFrame): DataFrame with movie data.
+            countries_df (pd.DataFrame): DataFrame with country data.
+            top_n (int): Number of top countries to display.
+        """
     # Merge per associare ogni film ai suoi paesi di produzione
     movies_countries = pd.merge(movies_df, countries_df, on='id')
     # Raggruppa i paesi per film
@@ -843,11 +956,14 @@ def scatter_us_coproduction_corridors(movies_df, countries_df, top_n=15):
     plt.tight_layout()
     plt.show()
 
-
 def plot_rko_decline_analysis(us_films, studios_df, themes_df=None):
     """
-    Analizza e visualizza il declino di RKO Radio Pictures nel tempo,
-    confrontandolo con altri studios principali e includendo l'analisi dei temi.
+    Analyzes and visualizes the decline of RKO Radio Pictures over time.
+
+    Parameters:
+        us_films (pd.DataFrame): DataFrame with American films.
+        studios_df (pd.DataFrame): DataFrame with studio data.
+        themes_df (pd.DataFrame, optional): DataFrame with theme data.
     """
     us_films_studios = pd.merge(us_films, studios_df, on='id', how='inner')
     us_films_studios = us_films_studios[
@@ -995,17 +1111,15 @@ def plot_rko_decline_analysis(us_films, studios_df, themes_df=None):
     plt.tight_layout()
     plt.show()
 
-
-
 def plot_studios_by_genre(us_films, genres_df, studios_df, selected_genres):
     """
     Plots the number of studios producing American films, divided by genre.
 
     Parameters:
-        us_films (pd.DataFrame): DataFrame containing American films.
-        genres_df (pd.DataFrame): DataFrame containing genres.
-        studios_df (pd.DataFrame): DataFrame containing studios.
-        selected_genres (list): List of genres to display in the plot.
+        us_films (pd.DataFrame): DataFrame with American films.
+        genres_df (pd.DataFrame): DataFrame with genre data.
+        studios_df (pd.DataFrame): DataFrame with studio data.
+        selected_genres (list): List of genres to display.
     """
     # Merge US films with genres and studios
     us_films_genres = pd.merge(us_films, genres_df, on='id')
@@ -1036,9 +1150,16 @@ def plot_studios_by_genre(us_films, genres_df, studios_df, selected_genres):
     plt.tight_layout()
     plt.show()
 
-
-
 def documentary_studios_genre_analysis(us_films, genres_df, studios_df, top_n=10):
+    """
+        Analyzes the genre distribution for the top studios by documentary production.
+
+        Parameters:
+            us_films (pd.DataFrame): DataFrame with American films.
+            genres_df (pd.DataFrame): DataFrame with genre data.
+            studios_df (pd.DataFrame): DataFrame with studio data.
+            top_n (int): Number of top studios to analyze.
+        """
     # Merge US films with genres and studios
     us_films_genres = pd.merge(us_films, genres_df, on='id')
     us_films_studios = pd.merge(us_films_genres, studios_df, on='id')
@@ -1078,12 +1199,15 @@ def documentary_studios_genre_analysis(us_films, genres_df, studios_df, top_n=10
     plt.tight_layout()
     plt.show()
 
-
-
-
-
-
 def plot_documentary_distribution_no_outliers(us_films, genres_df, studios_df):
+    """
+        Plots the distribution of documentary production by studios, excluding outliers.
+
+        Parameters:
+            us_films (pd.DataFrame): DataFrame with American films.
+            genres_df (pd.DataFrame): DataFrame with genre data.
+            studios_df (pd.DataFrame): DataFrame with studio data.
+        """
     # Merge US films with genres and studios
     us_films_genres = pd.merge(us_films, genres_df, on='id')
     us_films_studios = pd.merge(us_films_genres, studios_df, on='id')
@@ -1124,6 +1248,16 @@ def plot_documentary_distribution_no_outliers(us_films, genres_df, studios_df):
     plt.show()
 
 def count_documentary_productions(us_films, genres_df):
+    """
+        Counts the number of documentary productions.
+
+        Parameters:
+            us_films (pd.DataFrame): DataFrame with American films.
+            genres_df (pd.DataFrame): DataFrame with genre data.
+
+        Returns:
+            int: Number of documentary productions.
+        """
     # Merge US films with genres
     us_films_genres = pd.merge(us_films, genres_df, on='id')
 
@@ -1134,7 +1268,6 @@ def count_documentary_productions(us_films, genres_df):
     documentary_count = len(documentaries)
 
     return documentary_count
-
 
 def try_rotten_plot():
     movies_df = pd.read_csv('../data/clean_datasets/clean_movies_dataset.csv')
@@ -1183,3 +1316,7 @@ def try_rotten_plot():
     print(f"Number of documentary productions: {documentary_count}")
 
 #try_rotten_plot()
+
+
+
+
