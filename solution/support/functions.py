@@ -63,12 +63,12 @@ def plot_global_movie_production_by_country(movies_df, countries_df):
     plt.legend(
         wedges,
         legend_labels,
-        title=f"Paesi (Totale: {total_movies:,} film)",
+        title=f"Countries (Total: {total_movies:,} films)",
         loc="center left",
         bbox_to_anchor=(1, 0, 0.5, 1)
     )
 
-    plt.title('Produzione Cinematografica Globale per Paese', fontsize=18)
+    plt.title('Global Cinematographic Production by Country', fontsize=18)
     plt.axis('equal')
     plt.tight_layout()
     plt.show()
@@ -218,9 +218,9 @@ def most_important_genres_over_the_time_america_plot(us_films_genres):
             palette=palette
         )
 
-        ax.set_title(f'Generi più importanti ({int(decade)}-{int(decade+9)})')
-        ax.set_xlabel('Numero di produzioni')
-        ax.set_ylabel('Genere')
+        ax.set_title(f' Most important genres({int(decade)}-{int(decade+9)})')
+        ax.set_xlabel('Number of productions')
+        ax.set_ylabel('Genres')
         ax.grid(True, axis='x', alpha=0.3)
         plt.tight_layout()
 
@@ -373,12 +373,11 @@ def plot_theme_trends_with_periods(us_films_themes, historical_periods_df, top_n
 
 def plot_us_films_world_distribution(us_films, releases_df):
     """
-    Mostra una mappa interattiva dei paesi (esclusi gli USA) dove i film americani sono stati distribuiti.
-
-    Parametri:
-        us_films (pd.DataFrame): DataFrame dei film prodotti negli USA (deve contenere almeno 'id').
-        releases_df (pd.DataFrame): DataFrame con le informazioni sulle release (deve contenere 'id' e 'country').
-    """
+    Displays an interactive map of countries (excluding the USA) where American films have been distributed.
+    Parameters:
+        us_films (pd.DataFrame): DataFrame of films produced in the USA (must contain at least 'id').
+        releases_df (pd.DataFrame): DataFrame with release information (must contain 'id' and 'country').
+"""
     # Unisci i film USA con le release per ottenere i paesi di distribuzione
     us_releases = pd.merge(us_films[['id']], releases_df, on='id')
 
@@ -396,19 +395,23 @@ def plot_us_films_world_distribution(us_films, releases_df):
         locationmode='country names',
         color='us_films_released',
         color_continuous_scale='Viridis',
-        title='Distribuzione mondiale dei film prodotti in America (esclusi gli USA)',
-        labels={'us_films_released': 'Film USA distribuiti'},
+        title='  Worldwide distribution of films produced in America (excluding the USA)',
+        labels={'us_films_released': 'US films distributed'},
         width=1200,
         height=700
     )
     fig.update_geos(showcoastlines=True, showland=True, fitbounds="locations")
-    fig.update_layout(coloraxis_colorbar=dict(title="Film USA distribuiti", len=0.75, thickness=25))
+    fig.update_layout(coloraxis_colorbar=dict(title="US films distributed", len=0.75, thickness=25))
     fig.show()
 
 
 def plot_us_films_world_distribution_animated(us_films, releases_df):
     """
-    Mostra una mappa animata dei paesi (esclusi gli USA) dove i film americani sono stati distribuiti, per decade.
+    Displays an animated map of countries (excluding the USA) where American films have been distributed, by decade.
+
+    Parameters:
+        us_films (pd.DataFrame): DataFrame containing American films (must include 'id' and 'year_release').
+        releases_df (pd.DataFrame): DataFrame containing release information (must include 'id' and 'country').
     """
     us_releases = pd.merge(us_films[['id', 'year_release']], releases_df, on='id')
     us_releases = us_releases[us_releases['country'] != 'USA']
@@ -428,14 +431,14 @@ def plot_us_films_world_distribution_animated(us_films, releases_df):
         color='us_films_released',
         animation_frame='decade',
         color_continuous_scale='Viridis',
-        title='Evoluzione della distribuzione mondiale dei film USA per decade (esclusi gli USA)',
-        labels={'us_films_released': 'Film USA distribuiti'},
+        title='Evolution of the worldwide distribution of US films by decade (excluding the USA)',
+        labels={'us_films_released': 'US films distributed'},
         width=1200,
         height=700
     )
     fig.update_geos(showcoastlines=True, showland=True, fitbounds="locations")
     fig.update_layout(
-        coloraxis_colorbar=dict(title="Film USA distribuiti", len=0.75, thickness=25),
+        coloraxis_colorbar=dict(title="US films distributed", len=0.75, thickness=25),
         updatemenus=[{
             "type": "buttons",
             "direction": "left",
@@ -494,9 +497,9 @@ def plot_top_languages_trend_for_us_films(movies_countries, languages_df, top_n=
     plt.figure(figsize=(12, 8))
     for i, lang in enumerate(trend_pivot.columns):
         plt.plot(trend_pivot.index, trend_pivot[lang], marker='o', label=lang, color=color_map[lang], linewidth=2)
-    plt.title(f"Andamento delle top {top_n} lingue (escluso inglese) in cui i film americani sono tradotti per decade")
+    plt.title(f"Trends of top {top_n} languages (excluding English) into which American films are translated by decade")
     plt.xlabel("Decade")
-    plt.ylabel("Numero di film")
+    plt.ylabel("Numbers of films")
     plt.legend(title="Lingua")
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
@@ -552,16 +555,14 @@ def animated_country_production_race(movies_countries, start_year=1920, end_year
             ax.text(count + max(year_data['count']) * 0.01, i, f'{count:,}',
                     va='center', fontsize=10)
 
-        ax.set_title(f'Produzione Cinematografica Cumulativa per Paese - {year}', fontsize=16)
-        ax.set_xlabel('Numero Totale di Film Prodotti')
+        ax.set_title(f'Cumulative Film Production by Country - {year}', fontsize=16)
+        ax.set_xlabel('Total Number of Films Produced')
         ax.set_xlim(0, max(year_data['count']) * 1.15)
 
     years = list(range(start_year, end_year + 1, 2))  # ogni 2 anni per velocità
     ani = FuncAnimation(fig, update, frames=years, interval=200, repeat=True)
 
     return ani
-
-#merge rotten tomatoes reviews with us films adding average review score
 
 #scatter plot of average review scores vs film production along the years
 def lineplot_score_by_year(rotten_tomatoes_df, us_films):
@@ -879,9 +880,9 @@ def plot_top_studios_avg_scores(us_films, studios_df, rotten_tomatoes_df, top_n=
                    alpha=0.8)
 
     # Personalizza il grafico
-    plt.title(f'Media dei Voti Rotten Tomatoes - Top {top_n} Studios per Produzione', fontsize=16)
+    plt.title(f'Rotten Tomatoes Average Scores - Top {top_n} Studios by Production', fontsize=16)
     plt.xlabel('Studio', fontsize=12)
-    plt.ylabel('Media Voti Rotten Tomatoes', fontsize=12)
+    plt.ylabel('Rotten Tomatoes Average Scores', fontsize=12)
     plt.xticks(range(len(studio_avg_scores)),
                studio_avg_scores['studio'],
                rotation=45,
@@ -923,8 +924,8 @@ def studios_documentary_production(us_films, genres_df, studios_df, top_n=10):
     # Grafico a barre
     plt.figure(figsize=(12, 7))
     sns.barplot(data=top_studios, x='documentary_count', y='studio', palette='Blues_d')
-    plt.title(f'Top {top_n} studi per produzione di documentari')
-    plt.xlabel('Numero di documentari prodotti')
+    plt.title(f'Top {top_n} Studios by Documentary Production')
+    plt.xlabel('Number of Documentaries Produced')
     plt.ylabel('Studio')
     plt.grid(True, axis='x', alpha=0.3)
     plt.tight_layout()
@@ -1091,8 +1092,6 @@ def count_documentary_productions(us_films, genres_df):
 
     return documentary_count
 
-
-
 def plot_us_coproduction_corridors(movies_df, countries_df):
     """
         Visualizes co-productions between the USA and other countries as a graph.
@@ -1126,7 +1125,7 @@ def plot_us_coproduction_corridors(movies_df, countries_df):
     nx.draw_networkx_nodes(G, pos, node_size=1200, node_color='lightblue')
     nx.draw_networkx_labels(G, pos, font_size=12)
     nx.draw_networkx_edges(G, pos, edgelist=edges_list, width=[w/10 for w in weights], alpha=0.7)
-    plt.title('Corridoi cinematografici: Co-produzioni tra USA e altri paesi')
+    plt.title('Cinematic Corridors: Co-productions between the USA and other countries')
     plt.axis('off')
     plt.tight_layout()
     plt.show()
@@ -1160,17 +1159,17 @@ def scatter_us_coproduction_corridors(movies_df, countries_df, top_n=15):
     # Scatterplot
     plt.figure(figsize=(12, 7))
     plt.scatter(countries, counts, s=[c*10 for c in counts], c=counts, cmap='viridis', alpha=0.8)
-    plt.title('Co-produzioni tra USA e altri paesi (scatterplot)')
-    plt.xlabel('Paese')
-    plt.ylabel('Numero di co-produzioni con USA')
+    plt.title('Co-productions between USA and other countries')
+    plt.xlabel('Country')
+    plt.ylabel('Number of co-productions with USA')
     plt.xticks(rotation=45, ha='right')
-    plt.colorbar(label='Numero di co-produzioni')
+    plt.colorbar(label='Number of co-productions')
     plt.tight_layout()
     plt.show()
 
 def plot_rko_studio_comparison(us_films, studios_df):
     """
-    Chart 1: Shows the decline of RKO Radio Pictures compared to other major studios over time.
+    Shows the decline of RKO Radio Pictures compared to other major studios over time.
 
     Parameters:
         us_films (pd.DataFrame): DataFrame with American films.
@@ -1212,13 +1211,13 @@ def plot_rko_studio_comparison(us_films, studios_df):
     plt.axvline(x=1959, color='red', linestyle='--', alpha=0.8, linewidth=2)
     plt.text(1959.5, plt.gca().get_ylim()[1] * 0.8, 'RKO fallisce\n(1959)',
              fontsize=11, color='red', fontweight='bold')
-    plt.title('Il Declino di RKO Radio Pictures vs Altri Major Studios (1920-1970)',
+    plt.title('The Decline of RKO Radio Pictures vs Other Major Studios (1920-1970)',
               fontsize=14, fontweight='bold')
-    plt.xlabel('Anno', fontsize=12)
-    plt.ylabel('Numero di Film Prodotti', fontsize=12)
+    plt.xlabel('Year', fontsize=12)
+    plt.ylabel('Number of Films Produced', fontsize=12)
     plt.legend(title='Studio', loc='upper left')
     plt.grid(True, alpha=0.3)
-    plt.annotate('Periodo d\'oro\ndi RKO\n(1930-1940)',
+    plt.annotate('Golden Age\nof RKO\n(1930-1940)',
                  xy=(1935, 20), xytext=(1928, 25),
                  arrowprops=dict(arrowstyle='->', color='red', alpha=0.7),
                  fontsize=10, ha='center', color='darkred')
@@ -1227,7 +1226,7 @@ def plot_rko_studio_comparison(us_films, studios_df):
 
 def plot_rko_themes_radar(us_films, studios_df, themes_df):
     """
-    Chart 2: Radar chart showing RKO's main themes in its final decade (1950-1960).
+    Radar chart showing RKO's main themes in its final decade (1950-1960).
 
     Parameters:
         us_films (pd.DataFrame): DataFrame with American films.
@@ -1272,7 +1271,7 @@ def plot_rko_themes_radar(us_films, studios_df, themes_df):
             ax.set_xticks(angles[:-1])
             ax.set_xticklabels(themes, fontsize=10)
             ax.set_ylim(0, max(values[:-1]) * 1.1)
-            ax.set_title('Temi Principali nei Film RKO\n(Decennio Finale: 1950-1960)', fontsize=12, fontweight='bold', pad=20)
+            ax.set_title('Main Themes in RKO Films\n(Final Decade: 1950-1960)', fontsize=12, fontweight='bold', pad=20)
             ax.legend(loc='upper right', bbox_to_anchor=(1.3, 1.0))
             ax.grid(True)
 
@@ -1281,21 +1280,21 @@ def plot_rko_themes_radar(us_films, studios_df, themes_df):
                        ha='center', va='center', fontsize=9, fontweight='bold', color='darkred')
         else:
             plt.figure(figsize=(8, 6))
-            plt.text(0.5, 0.5, 'Nessun dato sui temi RKO\ndisponibile per il periodo 1950-1960',
+            plt.text(0.5, 0.5, 'No data available on RKO themes\nfor the period 1950-1960',
                      ha='center', va='center', transform=plt.gca().transAxes, fontsize=12)
-            plt.title('Temi RKO (1950-1960) - Dati Non Disponibili', fontsize=12)
+            plt.title('RKO Themes (1950-1960) - Data Not Available', fontsize=12)
     else:
         plt.figure(figsize=(8, 6))
-        plt.text(0.5, 0.5, 'Nessun dato sui temi RKO disponibile',
+        plt.text(0.5, 0.5, 'No data available on RKO themes',
                  ha='center', va='center', transform=plt.gca().transAxes, fontsize=12)
-        plt.title('Temi RKO - Dati Non Disponibili', fontsize=12)
+        plt.title('RKO Themes - Data Not Available', fontsize=12)
 
     plt.tight_layout()
     plt.show()
 
 def plot_rko_themes_evolution(us_films, studios_df, themes_df):
     """
-    Chart 3: Shows the evolution of RKO themes over time.
+    Shows the evolution of RKO themes over time.
 
     Parameters:
         us_films (pd.DataFrame): DataFrame with American films.
@@ -1331,23 +1330,23 @@ def plot_rko_themes_evolution(us_films, studios_df, themes_df):
                         marker='o', label=theme, linewidth=2)
 
         plt.axvline(x=1960, color='red', linestyle='--', alpha=0.8, linewidth=2)
-        plt.title('Evoluzione Temi RKO nel Tempo', fontsize=12, fontweight='bold')
-        plt.xlabel('Anno')
-        plt.ylabel('Numero di Film per Tema')
+        plt.title('Evolution of RKO Themes Over Time', fontsize=12, fontweight='bold')
+        plt.xlabel('Year')
+        plt.ylabel('Number of Films per Theme')
         plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
         plt.grid(True, alpha=0.3)
     else:
         plt.figure(figsize=(8, 6))
-        plt.text(0.5, 0.5, 'Nessun dato sui temi RKO disponibile',
+        plt.text(0.5, 0.5, 'No data available on RKO themes',
                  ha='center', va='center', transform=plt.gca().transAxes, fontsize=12)
-        plt.title('Evoluzione Temi RKO - Dati Non Disponibili', fontsize=12)
+        plt.title('Evolution of RKO Themes - Data Not Available', fontsize=12)
 
     plt.tight_layout()
     plt.show()
 
 def plot_rko_vs_other_studios_themes(us_films, studios_df, themes_df):
     """
-    Chart 4: Compares themes between RKO and other studios in the 1950s.
+    Compares themes between RKO and other studios in the 1950s.
 
     Parameters:
         us_films (pd.DataFrame): DataFrame with American films.
@@ -1388,19 +1387,19 @@ def plot_rko_vs_other_studios_themes(us_films, studios_df, themes_df):
         x = np.arange(len(theme_comparison))
         width = 0.35
         plt.bar(x - width/2, theme_comparison['RKO'], width, label='RKO', alpha=0.8, color='red')
-        plt.bar(x + width/2, theme_comparison['Altri Studios'], width, label='Altri Studios', alpha=0.8, color='blue')
+        plt.bar(x + width/2, theme_comparison['Altri Studios'], width, label='Other Studios', alpha=0.8, color='blue')
 
-        plt.xlabel('Temi')
-        plt.ylabel('Numero di Film (1950-1960)')
-        plt.title('Confronto Temi: RKO vs Altri Studios (1950-1960)', fontsize=12, fontweight='bold')
+        plt.xlabel('Themes')
+        plt.ylabel('Number of Films (1950-1960)')
+        plt.title('Theme Comparison: RKO vs Other Studios (1950-1960)', fontsize=12, fontweight='bold')
         plt.xticks(x, theme_comparison.index, rotation=45, ha='right', fontsize=10)
         plt.legend()
         plt.grid(True, alpha=0.3, axis='y')
     else:
         plt.figure(figsize=(8, 6))
-        plt.text(0.5, 0.5, 'Dati insufficienti per il confronto temi\nRKO vs Altri Studios negli anni 50',
+        plt.text(0.5, 0.5, 'Insufficient data for theme comparison\nRKO vs Other Studios in the 1950s',
                  ha='center', va='center', transform=plt.gca().transAxes, fontsize=12)
-        plt.title('Confronto Temi - Dati Non Disponibili', fontsize=12)
+        plt.title('Theme Comparison - Data Not Available', fontsize=12)
 
     plt.tight_layout()
     plt.show()
@@ -1428,7 +1427,7 @@ def plot_rko_decline_analysis(us_films, studios_df, themes_df=None):
         # Chart 4: RKO vs other studios themes comparison
         plot_rko_vs_other_studios_themes(us_films, studios_df, themes_df)
     else:
-        print("Dati sui temi non disponibili per analisi approfondita")
+        print("Theme data not available for detailed analysis")
 
 def try_rotten_plot():
     movies_df = pd.read_csv('../data/clean_datasets/clean_movies_dataset.csv')
