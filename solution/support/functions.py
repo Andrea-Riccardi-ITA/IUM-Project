@@ -183,10 +183,7 @@ def most_important_genres_over_the_time_america_plot(us_films_genres):
     us_films_genres = us_films_genres.dropna(subset=['year_release', 'genre'])
     us_films_genres = us_films_genres[us_films_genres['year_release'].astype(str).str.isnumeric()]
     us_films_genres['year_release'] = us_films_genres['year_release'].astype(int)
-    us_films_genres = us_films_genres[
-        (us_films_genres['year_release'] >= 1900) &
-        (us_films_genres['year_release'] <= 2023)
-        ]
+    us_films_genres = us_films_genres[(us_films_genres['year_release'] >= 1900) & (us_films_genres['year_release'] <= 2023)]
     decades = sorted(set(us_films_genres['year_release'] // 10 * 10))
 
     # Trova i top 10 generi complessivi
@@ -228,6 +225,7 @@ def most_important_genres_over_the_time_america_plot(us_films_genres):
         plt.tight_layout()
 
     ani = FuncAnimation(fig, update, frames=decades, interval=2000, blit=False, repeat=True)
+    plt.close(fig)  # Prevents the static plot from showing
     return ani
 
 def fetch_historical_events(start_year=1900, end_year=2023, api_key=None, country_filter=None):
