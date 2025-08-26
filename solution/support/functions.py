@@ -373,19 +373,16 @@ def plot_theme_trends_with_periods(us_films_themes, historical_periods_df, top_n
     plt.tight_layout()
     plt.show()
 
-def plot_us_films_world_distribution(movies_countries, releases_df):
+def plot_us_films_world_distribution(us_films, releases_df):
     """
-    Displays an interactive map of countries (excluding the USA) where American films were distributed.
+    Mostra una mappa interattiva dei paesi (esclusi gli USA) dove i film americani sono stati distribuiti.
 
-    Parameters:
-    movies_countries (pd.DataFrame): DataFrame with movie-country associations.
-    releases_df (pd.DataFrame): DataFrame with release data.
+    Parametri:
+        us_films (pd.DataFrame): DataFrame dei film prodotti negli USA (deve contenere almeno 'id').
+        releases_df (pd.DataFrame): DataFrame con le informazioni sulle release (deve contenere 'id' e 'country').
     """
-    # Filtra i film prodotti negli USA
-    us_films = movies_countries[movies_countries['country'] == 'USA'][['id']]
-
-    # Unisci con releases_df per ottenere i paesi di distribuzione
-    us_releases = pd.merge(us_films, releases_df, on='id')
+    # Unisci i film USA con le release per ottenere i paesi di distribuzione
+    us_releases = pd.merge(us_films[['id']], releases_df, on='id')
 
     # Conta il numero di film americani rilasciati per paese
     release_counts = us_releases['country'].value_counts().reset_index()
@@ -394,7 +391,7 @@ def plot_us_films_world_distribution(movies_countries, releases_df):
     # Escludi gli USA dalla mappa
     release_counts = release_counts[release_counts['country'] != 'USA']
 
-    # Mappa coropletica con dimensioni maggiori e colori più evidenti
+    # Mappa coropletica
     fig = px.choropleth(
         release_counts,
         locations='country',
@@ -410,6 +407,61 @@ def plot_us_films_world_distribution(movies_countries, releases_df):
     fig.update_layout(coloraxis_colorbar=dict(title="Film USA distribuiti", len=0.75, thickness=25))
     fig.show()
 
+
+def plot_us_films_world_distribution_animated(us_films, releases_df):
+    """
+    Mostra una mappa animata dei paesi (esclusi gli USA) dove i film americani sono stati distribuiti, per decade.
+    """
+    us_releases = pd.merge(us_films[['id', 'year_release']], releases_df, on='id')
+    us_releases = us_releases[us_releases['country'] != 'USA']
+    us_releases = us_releases.dropna(subset=['year_release'])
+    us_releases['decade'] = (us_releases['year_release'] // 10) * 10
+
+    release_counts = (
+        us_releases.groupby(['decade', 'country'])
+        .size()
+        .reset_index(name='us_films_released')
+    )
+
+    fig = px.choropleth(
+        release_counts,
+        locations='country',
+        locationmode='country names',
+        color='us_films_released',
+        animation_frame='decade',
+        color_continuous_scale='Viridis',
+        title='Evoluzione della distribuzione mondiale dei film USA per decade (esclusi gli USA)',
+        labels={'us_films_released': 'Film USA distribuiti'},
+        width=1200,
+        height=700
+    )
+    fig.update_geos(showcoastlines=True, showland=True, fitbounds="locations")
+    fig.update_layout(
+        coloraxis_colorbar=dict(title="Film USA distribuiti", len=0.75, thickness=25),
+        updatemenus=[{
+            "type": "buttons",
+            "direction": "left",
+            "pad": {"r": 10, "t": 87},
+            "showactive": False,
+            "x": 0.1,
+            "xanchor": "right",
+            "y": 0,
+            "yanchor": "top",
+            "buttons": [
+                {
+                    "args": [None, {"frame": {"duration": 2000, "redraw": True}, "fromcurrent": True, "transition": {"duration": 500}, "mode": "immediate", "loop": True}],
+                    "label": "Play",
+                    "method": "animate"
+                },
+                {
+                    "args": [[None], {"frame": {"duration": 0, "redraw": False}, "mode": "immediate", "transition": {"duration": 0}}],
+                    "label": "Pause",
+                    "method": "animate"
+                }
+            ]
+        }]
+    )
+    fig.show()
 
 def plot_top_languages_trend_for_us_films(movies_countries, languages_df, top_n=10):
     """
