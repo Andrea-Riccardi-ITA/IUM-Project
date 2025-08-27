@@ -291,8 +291,8 @@ def plot_genre_trends_with_periods(us_films_genres, historical_periods_df, top_n
     )
 
     # Scegli i generi da plottare (puoi personalizzare qui)
-    top_genres = genre_counts_by_year.groupby('genre')['count'].sum().nlargest(top_n_genres).index
-    # top_genres = ["Western","War","Animation","Comedy", "Horror", "Drama"]
+    #top_genres = genre_counts_by_year.groupby('genre')['count'].sum().nlargest(top_n_genres).index
+    top_genres = ["Western","War","Animation","Comedy", "Horror", "Drama"]
 
     fig, ax = plt.subplots(figsize=(15, 8))
 
